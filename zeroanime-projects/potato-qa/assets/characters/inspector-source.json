@@ -1,0 +1,60 @@
+{
+  "id": "inspector",
+  "style": "zeroanime-faceted-v1",
+  "engine": "src/potato_qa.py",
+  "anchors": {
+    "shoulder_r": [
+      488,
+      584
+    ],
+    "shoulder_l": [
+      592,
+      584
+    ],
+    "head_centre": [
+      540,
+      522
+    ],
+    "hip_pivot": [
+      540,
+      725
+    ],
+    "rest_hand_r": [
+      432,
+      684
+    ]
+  },
+  "lengths": {
+    "upper_arm": 64,
+    "forearm": 60,
+    "head_h": 52,
+    "head_rx": 20,
+    "head_ry": 26
+  },
+  "layers": [
+    "bun",
+    "neck",
+    "coat",
+    "apron",
+    "head",
+    "hair",
+    "hairnet",
+    "face",
+    "left_arm",
+    "clipboard",
+    "(belt)",
+    "right_arm",
+    "glove/cradle",
+    "hero"
+  ],
+  "colors": {
+    "skin": "#B88762",
+    "skin_light": "#D2A57C",
+    "skin_shadow": "#86604A",
+    "lip": "#8A4E44",
+    "hair": "#241C18",
+    "glove": "#7E98A3",
+    "glove_shade": "#566E7A",
+    "glove_light": "#A9BEC2"
+  }
+}

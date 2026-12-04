@@ -1,0 +1,644 @@
+{
+  "format": {
+    "width": 960,
+    "height": 1280,
+    "fps": 24,
+    "frames": 240,
+    "video_codec": "h264",
+    "audio": "required"
+  },
+  "style": {
+    "path": "assets/style-lock.md",
+    "sha256": "1688fe3607cb1319d83f1f728bf7495ef5897723614ef451d78b1a8d51d4f3b6"
+  },
+  "assets": {
+    "inspector": {
+      "kind": "character",
+      "sheet": {
+        "path": "assets/characters/inspector-sheet.png",
+        "sha256": "3f1288fe4080060b6a888e4a500c4704ac000173747fe11fd5240c652524377b"
+      },
+      "sources": [
+        {
+          "path": "assets/characters/inspector-source.json",
+          "sha256": "b31086f0d79c255372d91d42d7d54e1fabd3a9f034914a3edd4391abb68cafca"
+        },
+        {
+          "path": "src/potato_qa.py",
+          "sha256": "249c574348d054c4823b1e3c3928f38dead33800ddd47319c8729bbd9cbf8262"
+        }
+      ]
+    },
+    "potatoes": {
+      "kind": "prop",
+      "sheet": {
+        "path": "assets/props/potatoes-sheet.png",
+        "sha256": "ab5f86a1c04a9e33ed22df653b808927491c2db64d347bded2a2f28513e10593"
+      },
+      "sources": [
+        {
+          "path": "assets/props/potatoes-source.json",
+          "sha256": "3199bbbbfc6f73c693805fbe11e4f845488ca060dff7999e1a521cdf79996859"
+        },
+        {
+          "path": "src/potato_qa.py",
+          "sha256": "249c574348d054c4823b1e3c3928f38dead33800ddd47319c8729bbd9cbf8262"
+        }
+      ]
+    },
+    "reject_bin": {
+      "kind": "prop",
+      "sheet": {
+        "path": "assets/props/reject-bin-sheet.png",
+        "sha256": "ab1d42b50f9e4458c08ad1bda134d4329cb3f7084eac5ed12777239ee0c5bf38"
+      },
+      "sources": [
+        {
+          "path": "assets/props/reject-bin-source.json",
+          "sha256": "594e6024e7f4d648ce0d60205731115012c4988a28fb26d3e1fe6f69105acd25"
+        },
+        {
+          "path": "src/potato_qa.py",
+          "sha256": "249c574348d054c4823b1e3c3928f38dead33800ddd47319c8729bbd9cbf8262"
+        }
+      ]
+    },
+    "clipboard": {
+      "kind": "prop",
+      "sheet": {
+        "path": "assets/props/clipboard-sheet.png",
+        "sha256": "3535e8cffcab1ddee584d37b1b8d93b27eb56b43823bdd5b2e9c9db85d0953ee"
+      },
+      "sources": [
+        {
+          "path": "assets/props/clipboard-source.json",
+          "sha256": "b1537fed211535acdd94490a5e73913fd15e15db6251b191521f22f20f5df580"
+        },
+        {
+          "path": "src/potato_qa.py",
+          "sha256": "249c574348d054c4823b1e3c3928f38dead33800ddd47319c8729bbd9cbf8262"
+        }
+      ]
+    },
+    "factory": {
+      "kind": "set",
+      "sheet": {
+        "path": "assets/environments/factory-sheet.png",
+        "sha256": "5ac91db3a4ca2b0fe40d086c18ad953e12383cc6d44da8eda414ff1029fb37f9"
+      },
+      "sources": [
+        {
+          "path": "assets/environments/factory-source.json",
+          "sha256": "595ffaeff7e6780017ee1e1f3567af820bf07af66dbbebdafa01bcdef014ef35"
+        },
+        {
+          "path": "assets/environments/factory-plate.png",
+          "sha256": "439025a36dc29a6dfc69179a2cf217b51caf52c30ceeaba721e221176390bdb8"
+        },
+        {
+          "path": "src/potato_qa.py",
+          "sha256": "249c574348d054c4823b1e3c3928f38dead33800ddd47319c8729bbd9cbf8262"
+        }
+      ]
+    },
+    "light_dust": {
+      "kind": "effect",
+      "sheet": {
+        "path": "assets/effects/light-dust-sheet.png",
+        "sha256": "236c13414ef03228a8cb5be7d372581ac6c92f10e619ddaa7b1167f0c08fb7cd"
+      },
+      "sources": [
+        {
+          "path": "assets/effects/light-dust-source.json",
+          "sha256": "81aa8057f9e9686dea927b62fd9e9e5a58e59b9b918bb048202d6d97cec26ee5"
+        },
+        {
+          "path": "src/potato_qa.py",
+          "sha256": "249c574348d054c4823b1e3c3928f38dead33800ddd47319c8729bbd9cbf8262"
+        }
+      ]
+    }
+  },
+  "references": {},
+  "shots": [
+    {
+      "id": "S010",
+      "start": 0,
+      "end": 71,
+      "camera": "Locked wide, front-on from the near side of the conveyor, slightly high; whole shed, window key at upper left",
+      "assets": [
+        "inspector",
+        "potatoes",
+        "reject_bin",
+        "clipboard",
+        "factory",
+        "light_dust"
+      ],
+      "tracks": [
+        {
+          "id": "camera.lock",
+          "kind": "camera",
+          "checks": [
+            {
+              "start": 0,
+              "end": 71,
+              "state": "held",
+              "note": "Locked camera at world centre/scale (480, 640, 1.0); verified fixed in every rendered frame (no transform keyed)"
+            }
+          ]
+        },
+        {
+          "id": "body.upper",
+          "kind": "body",
+          "checks": [
+            {
+              "start": 0,
+              "end": 71,
+              "state": "review",
+              "note": "Lean, breath and head yaw/pitch. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 3D Valley 'standing idle breathing' / 'reach forward pick up object waist height' not searched"
+            }
+          ],
+          "catalog_search": "Not run: 3D Valley MCP unavailable in this session"
+        },
+        {
+          "id": "body.arm_r",
+          "kind": "body",
+          "checks": [
+            {
+              "start": 0,
+              "end": 71,
+              "state": "review",
+              "note": "Right arm rest/reach/grip/lift/lob/return. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'pick up small object from table', 'underhand toss'"
+            }
+          ],
+          "catalog_search": "Not run: 3D Valley MCP unavailable in this session"
+        },
+        {
+          "id": "detail.face",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 0,
+              "end": 71,
+              "state": "review",
+              "note": "Eyes lead head, blinks, brow furrow, mouth, shake, nod. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        },
+        {
+          "id": "detail.hand_r",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 0,
+              "end": 71,
+              "state": "review",
+              "note": "Finger curl, over-grip to cradle switch, release. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        },
+        {
+          "id": "detail.clipboard_arm",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 0,
+              "end": 71,
+              "state": "held",
+              "note": "Left arm and clipboard fixed to the torso; moves only with lean/breath transform, ticks unchanged (checked F000/F239)"
+            }
+          ]
+        },
+        {
+          "id": "effect.belt",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 0,
+              "end": 71,
+              "state": "review",
+              "note": "Belt slats and potatoes translate 4 px/frame on 1s, wrap off-screen. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'potato sorting conveyor belt'"
+            }
+          ]
+        },
+        {
+          "id": "effect.dust",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 0,
+              "end": 71,
+              "state": "review",
+              "note": "Motes rise and sway in the shaft on 1s. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'dust motes in sunbeam'"
+            }
+          ]
+        },
+        {
+          "id": "effect.hero",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 0,
+              "end": 71,
+              "state": "review",
+              "note": "Hero travels with the belt, far lane. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S020",
+      "start": 72,
+      "end": 131,
+      "camera": "Locked medium on the same axis, framed from the reject bin to the clipboard; reach, grip and lift",
+      "assets": [
+        "inspector",
+        "potatoes",
+        "reject_bin",
+        "clipboard",
+        "factory",
+        "light_dust"
+      ],
+      "tracks": [
+        {
+          "id": "camera.lock",
+          "kind": "camera",
+          "checks": [
+            {
+              "start": 72,
+              "end": 131,
+              "state": "held",
+              "note": "Locked camera at world centre/scale (505, 640, 1.88); verified fixed in every rendered frame (no transform keyed)"
+            }
+          ]
+        },
+        {
+          "id": "body.upper",
+          "kind": "body",
+          "checks": [
+            {
+              "start": 72,
+              "end": 131,
+              "state": "review",
+              "note": "Lean, breath and head yaw/pitch. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 3D Valley 'standing idle breathing' / 'reach forward pick up object waist height' not searched"
+            }
+          ],
+          "catalog_search": "Not run: 3D Valley MCP unavailable in this session"
+        },
+        {
+          "id": "body.arm_r",
+          "kind": "body",
+          "checks": [
+            {
+              "start": 72,
+              "end": 131,
+              "state": "review",
+              "note": "Right arm rest/reach/grip/lift/lob/return. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'pick up small object from table', 'underhand toss'"
+            }
+          ],
+          "catalog_search": "Not run: 3D Valley MCP unavailable in this session"
+        },
+        {
+          "id": "detail.face",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 72,
+              "end": 131,
+              "state": "review",
+              "note": "Eyes lead head, blinks, brow furrow, mouth, shake, nod. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        },
+        {
+          "id": "detail.hand_r",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 72,
+              "end": 131,
+              "state": "review",
+              "note": "Finger curl, over-grip to cradle switch, release. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        },
+        {
+          "id": "detail.clipboard_arm",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 72,
+              "end": 131,
+              "state": "held",
+              "note": "Left arm and clipboard fixed to the torso; moves only with lean/breath transform, ticks unchanged (checked F000/F239)"
+            }
+          ]
+        },
+        {
+          "id": "effect.belt",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 72,
+              "end": 131,
+              "state": "review",
+              "note": "Belt slats and potatoes translate 4 px/frame on 1s, wrap off-screen. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'potato sorting conveyor belt'"
+            }
+          ]
+        },
+        {
+          "id": "effect.dust",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 72,
+              "end": 131,
+              "state": "review",
+              "note": "Motes rise and sway in the shaft on 1s. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'dust motes in sunbeam'"
+            }
+          ]
+        },
+        {
+          "id": "effect.hero",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 72,
+              "end": 99,
+              "state": "review",
+              "note": "Hero travels with the belt, far lane. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            },
+            {
+              "start": 100,
+              "end": 131,
+              "state": "review",
+              "note": "Hero in hand (attached every frame) then parabolic flight F203-209. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S030",
+      "start": 132,
+      "end": 191,
+      "camera": "Locked medium close-up on the same axis: face, gloved hand and hero potato under the window key",
+      "assets": [
+        "inspector",
+        "potatoes",
+        "reject_bin",
+        "clipboard",
+        "factory",
+        "light_dust"
+      ],
+      "tracks": [
+        {
+          "id": "camera.lock",
+          "kind": "camera",
+          "checks": [
+            {
+              "start": 132,
+              "end": 191,
+              "state": "held",
+              "note": "Locked camera at world centre/scale (512, 600, 4.5); verified fixed in every rendered frame (no transform keyed)"
+            }
+          ]
+        },
+        {
+          "id": "body.upper",
+          "kind": "body",
+          "checks": [
+            {
+              "start": 132,
+              "end": 191,
+              "state": "review",
+              "note": "Lean, breath and head yaw/pitch. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 3D Valley 'standing idle breathing' / 'reach forward pick up object waist height' not searched"
+            }
+          ],
+          "catalog_search": "Not run: 3D Valley MCP unavailable in this session"
+        },
+        {
+          "id": "body.arm_r",
+          "kind": "body",
+          "checks": [
+            {
+              "start": 132,
+              "end": 191,
+              "state": "review",
+              "note": "Right arm rest/reach/grip/lift/lob/return. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'pick up small object from table', 'underhand toss'"
+            }
+          ],
+          "catalog_search": "Not run: 3D Valley MCP unavailable in this session"
+        },
+        {
+          "id": "detail.face",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 132,
+              "end": 191,
+              "state": "review",
+              "note": "Eyes lead head, blinks, brow furrow, mouth, shake, nod. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        },
+        {
+          "id": "detail.hand_r",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 132,
+              "end": 191,
+              "state": "review",
+              "note": "Finger curl, over-grip to cradle switch, release. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        },
+        {
+          "id": "detail.clipboard_arm",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 132,
+              "end": 191,
+              "state": "held",
+              "note": "Left arm and clipboard fixed to the torso; moves only with lean/breath transform, ticks unchanged (checked F000/F239)"
+            }
+          ]
+        },
+        {
+          "id": "effect.belt",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 132,
+              "end": 191,
+              "state": "review",
+              "note": "Belt slats and potatoes translate 4 px/frame on 1s, wrap off-screen. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'potato sorting conveyor belt'"
+            }
+          ]
+        },
+        {
+          "id": "effect.dust",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 132,
+              "end": 191,
+              "state": "review",
+              "note": "Motes rise and sway in the shaft on 1s. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'dust motes in sunbeam'"
+            }
+          ]
+        },
+        {
+          "id": "effect.hero",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 132,
+              "end": 191,
+              "state": "review",
+              "note": "Hero in hand (attached every frame) then parabolic flight F203-209. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S040",
+      "start": 192,
+      "end": 239,
+      "camera": "Return to the S020 medium: lob into the bin, hand back to the rail, nod and glance upstream",
+      "assets": [
+        "inspector",
+        "potatoes",
+        "reject_bin",
+        "clipboard",
+        "factory",
+        "light_dust"
+      ],
+      "tracks": [
+        {
+          "id": "camera.lock",
+          "kind": "camera",
+          "checks": [
+            {
+              "start": 192,
+              "end": 239,
+              "state": "held",
+              "note": "Locked camera at world centre/scale (505, 640, 1.88); verified fixed in every rendered frame (no transform keyed)"
+            }
+          ]
+        },
+        {
+          "id": "body.upper",
+          "kind": "body",
+          "checks": [
+            {
+              "start": 192,
+              "end": 239,
+              "state": "review",
+              "note": "Lean, breath and head yaw/pitch. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 3D Valley 'standing idle breathing' / 'reach forward pick up object waist height' not searched"
+            }
+          ],
+          "catalog_search": "Not run: 3D Valley MCP unavailable in this session"
+        },
+        {
+          "id": "body.arm_r",
+          "kind": "body",
+          "checks": [
+            {
+              "start": 192,
+              "end": 239,
+              "state": "review",
+              "note": "Right arm rest/reach/grip/lift/lob/return. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'pick up small object from table', 'underhand toss'"
+            }
+          ],
+          "catalog_search": "Not run: 3D Valley MCP unavailable in this session"
+        },
+        {
+          "id": "detail.face",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 192,
+              "end": 239,
+              "state": "review",
+              "note": "Eyes lead head, blinks, brow furrow, mouth, shake, nod. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        },
+        {
+          "id": "detail.hand_r",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 192,
+              "end": 239,
+              "state": "review",
+              "note": "Finger curl, over-grip to cradle switch, release. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        },
+        {
+          "id": "detail.clipboard_arm",
+          "kind": "detail",
+          "checks": [
+            {
+              "start": 192,
+              "end": 239,
+              "state": "held",
+              "note": "Left arm and clipboard fixed to the torso; moves only with lean/breath transform, ticks unchanged (checked F000/F239)"
+            }
+          ]
+        },
+        {
+          "id": "effect.belt",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 192,
+              "end": 239,
+              "state": "review",
+              "note": "Belt slats and potatoes translate 4 px/frame on 1s, wrap off-screen. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'potato sorting conveyor belt'"
+            }
+          ]
+        },
+        {
+          "id": "effect.dust",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 192,
+              "end": 239,
+              "state": "review",
+              "note": "Motes rise and sway in the shaft on 1s. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases: 'dust motes in sunbeam'"
+            }
+          ]
+        },
+        {
+          "id": "effect.hero",
+          "kind": "effect",
+          "checks": [
+            {
+              "start": 192,
+              "end": 209,
+              "state": "review",
+              "note": "Hero in hand (attached every frame) then parabolic flight F203-209. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            },
+            {
+              "start": 210,
+              "end": 239,
+              "state": "review",
+              "note": "Landing F210, 3 px bounce to F214, then held at (354,637) behind the bin front. No reference MCP configured; run the query listed in references/motion-notes.md and compare phases"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "movie": "renders/film.mp4",
+  "status": "review",
+  "notes": "Review cut: no motion-reference MCP (3D Valley, GitHub/CMU, Mixamo, footage) was available; see references/motion-notes.md"
+}
