@@ -1,0 +1,11 @@
+interface:
+  display_name: Zeroanime
+  short_description: Turn one sentence into a consistent 2D animated film.
+  default_prompt: '$zeroanime Create a 10-second video of a man sitting in a bar and drinking beer.'
+dependencies:
+  tools:
+    - type: mcp
+      value: three_d_valley
+      description: Search the free library of existing character motions and retrieve animation references.
+      transport: streamable_http
+      url: https://3dvalley.com/mcp

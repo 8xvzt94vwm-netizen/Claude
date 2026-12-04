@@ -1,0 +1,53 @@
+{
+  "id": "zeroanime-faceted-v1",
+  "design_space": {
+    "width": 960,
+    "height": 1280,
+    "fps": 24,
+    "default_duration_seconds": 10
+  },
+  "palette_srgb": {
+    "deep_canopy": "#182521",
+    "canopy_interior": "#273732",
+    "fir_green": "#3B4C42",
+    "moss_shade": "#64694D",
+    "moss_light": "#857C4E",
+    "slab_shadow": "#37443F",
+    "slab_mid": "#59615B",
+    "worn_slab_top": "#858476",
+    "dry_path": "#9A876E",
+    "dark_wood": "#3F3429",
+    "timber_midtone": "#705641",
+    "timber_highlight": "#A17854",
+    "deep_water": "#253832",
+    "moving_water_mid": "#526663",
+    "distant_blue_gray": "#788A87",
+    "haze_sage": "#A7B5AE",
+    "far_light": "#CCD3CA",
+    "sky_paper": "#E1DFCF",
+    "warm_diffuse": "#C69B66",
+    "beam_edge": "#EBC58A",
+    "warm_glint": "#F6DDA9",
+    "bone_linen_shade": "#9F9983",
+    "linen_light": "#D4C2A0",
+    "slate_cloth": "#465766",
+    "reed_cloth": "#53675D",
+    "terra_cotta_cloth": "#8E4E3A",
+    "title_paper": "#F4F2E7",
+    "script_gold": "#D7BE87",
+    "caption_backing": "#2D3530"
+  },
+  "drawing": {
+    "mass_order": ["asymmetric near framing", "story platform", "softened depth"],
+    "value_groups": ["near dark", "story midvalue", "luminous opening"],
+    "edge_roles": ["hard silhouette", "firm plane", "soft turn", "lost edge", "occlusion accent"],
+    "texture_scales": ["large mottling", "medium material marks", "fine registered grain"],
+    "light_order": ["directional key", "diffuse sky or room fill", "local bounce", "contact and cavity"],
+    "fine_mark_priority": ["hands and face", "active prop", "selective nearby edges"]
+  },
+  "motion": {
+    "quiet_character_exposure_frames": 2,
+    "fast_contact_exposure_frames": 1,
+    "environment_priorities": ["grounded contacts", "independent phases", "attached texture", "frame-linked optical effects"]
+  }
+}
