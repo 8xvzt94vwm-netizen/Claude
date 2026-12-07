@@ -1,0 +1,42 @@
+{
+  "title": "Daily Habits - series intro: your gut reacts to how you live",
+  "_plan_flags": "plan.py WORK --series daily-habits",
+  "brand": {"text": "Dr Meet Desai"},
+  "hook": {
+    "words": 10,
+    "display": ["What?", "Your", "gut", "doesn’t", "react", "to", "just", "what", "you", "eat."],
+    "lines": [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]],
+    "accent_from": 7,
+    "kicker": "Daily Habits"
+  },
+  "captions": {
+    "emphasis": ["live", "sleep", "stress", "movement", "hydration", "meal timings", "fiber", "sugar",
+                 "bowel habits", "digestive system", "daily habits", "body", "change", "gut health", "lifestyle"]
+  },
+  "elements": [
+    {"type": "list", "title": "How you live", "items": [
+        {"text": "Sleep", "in": "sleep"}, {"text": "Stress", "in": "stress"},
+        {"text": "Movement", "in": "movement"}, {"text": "Hydration", "in": "hydration"}],
+     "out": {"word": "meal", "edge": "start", "offset": -0.15}},
+
+    {"type": "chips", "items": [
+        {"text": "Meal timings", "emoji": "⏰", "in": "meal"}, {"text": "Fiber", "emoji": "🥦", "in": "fiber"},
+        {"text": "Sugar", "emoji": "🍬", "in": "sugar"}, {"text": "Bowel habits", "emoji": "🚽", "in": "bowel"}],
+     "out": {"word": "system", "edge": "end", "offset": 0.1}},
+
+    {"type": "keyword", "text": "Daily Habits", "size": 130, "in": {"word": "daily", "offset": -0.08},
+     "out": {"word": "no", "edge": "start", "offset": -0.15}},
+
+    {"type": "strike", "text": "Complicated medical jargon", "in": "no", "at": "jargon",
+     "out": {"word": "jargon", "edge": "end", "offset": 0.5}},
+
+    {"type": "list", "title": "Every episode", "items": [
+        {"text": "What’s happening", "in": {"word": "what’s", "occ": 1}},
+        {"text": "Why it happens", "in": {"word": "why", "occ": 1}},
+        {"text": "How to change it", "in": {"word": "how", "occ": 1}}],
+     "out": {"word": "because", "edge": "start", "offset": -0.1}},
+
+    {"type": "quote", "text": "Better gut health begins with a better lifestyle.",
+     "in": {"word": "sometimes", "offset": -0.1}, "out": "end"}
+  ]
+}
