@@ -1,168 +1,156 @@
-# spec.json reference (meetedit)
+# spec.json reference (Editorial Depth)
 
-`gfx.py` reads one JSON file per episode. It controls only *what* appears and *when*. The look is fixed in the scripts.
-
-Contents: [Top level](#top-level) · [Time references](#time-references) · [hook](#hook) · [captions](#captions) ·
-[Elements](#element-types) · [Layout](#layout) · [Checklist](#checklist)
-
-## Top level
+`spec.json` only says **what** appears and **when**. How it looks and moves is fixed in `scripts/gfx.py`.
+Copy the shape of `examples/daily-habits-ep1-spec.json`.
 
 ```json
 {
-  "title": "Daily Habits EP 2 - sleep",              // your own reference
-  "brand": {"text": "Dr Meet Desai"},                 // top-left tag; null hides it
-  "hook": { ... },
-  "captions": { ... },
+  "title": "free text, for you",
+  "page": "auto",
+  "brand": {"text": "Dr Meet Desai"},
+  "captions": {"skip": 1, "emphasis": ["sleep", "gut health"], "fixes": {"fibre": "fiber"}, "groups": [5, 4]},
   "elements": [ ... ]
 }
 ```
-The series/end card comes from `plan.py --series`, not from the spec.
 
 ## Time references
 
-Times are on the **edited** timeline.
+Every `in`, `out` and `at` uses one of these forms:
 
 | Form | Meaning |
 |---|---|
-| `"sleep"` | the word "sleep" (first occurrence) |
-| `{"word": "why", "occ": 1}` | the 2nd occurrence, counted from 0 across the whole transcript |
-| `{"word": "daily habits"}` | a phrase (start = first word, end = last word) |
-| `{"word": "x", "edge": "start"\|"end", "offset": -0.1}` | choose the edge and shift in seconds |
-| `{"shot": 2, "offset": 0.1}` | when source shot 2 (`s2` in analyze's list) first appears |
-| `{"t": 12.5}` / `12.5` | absolute seconds |
-| `{"min": [..]}` / `{"max": [..]}` | earliest or latest of several refs |
-| `"end"` | until the iris into the end card |
+| `"sleep"` | the word *sleep* (first occurrence). `in` → 0.06 s before it starts; `out` → 0.10 s after it ends |
+| `{"word": "what’s", "occ": 1}` | the 2nd occurrence (`occ` counts from 0) |
+| `{"word": "meal", "edge": "start", "offset": -0.15}` | explicit edge and offset in seconds |
+| `{"word": "gut health"}` | a phrase: the first word's start / last word's end |
+| `{"t": 4.2}` or `4.2` | output seconds (only when no word fits) |
+| `{"shot": 2, "offset": 0.3}` | 0.3 s after shot 2 starts |
+| `{"min": [ref, ref]}` / `{"max": [...]}` | earliest / latest of several |
+| `"end"` | when speech ends (the snapshot ending starts here) |
 
-Defaults when a word is given without edge or offset:
-- `in`: word start − 0.06
-- `out`: **word end** + 0.10. Write `"edge": "start"` to leave before a word is said.
-- `at`: word start
+Words are matched without regard to case or punctuation ("What’s," = "whats"). Run `gfx.py --dry`: a bad reference stops with `spec error:` and suggests close matches.
 
-Curly and straight apostrophes are different characters, so match what analyze printed. Punctuation is ignored.
+## Top-level keys
 
-## hook
+- **`page`**:
+  - `"auto"` (default) becomes `"solid"` when `plan.py` was run with `--burned-in`. That means the source already has captions or graphics burned into its lower part, and an opaque page hides them.
+  - Otherwise `"auto"` becomes `"soft"`: a dark gradient for legibility over raw footage.
+  - `"none"` means no page.
+- **`brand`**: the small spaced-caps name at the top left. It hides itself while a masthead is up.
+- **`captions`**:
+  - `skip`: leave the first N words out of the captions because a masthead says them (e.g. "What?"). They still go into the SRT.
+  - `emphasis`: words or phrases shown in **coral bold italic** (10–20 key terms). A multi-word phrase is never split across caption groups.
+  - `fixes`: display corrections for mis-heard words (`{"heard": "meant"}`). Never change what was said.
+  - `groups`: manual group sizes (word counts) if `--dry` shows an awkward split. Usually leave it out.
+
+## Elements
+
+There are two families of elements:
+
+- **Depth** elements stand *behind* Meet. His head and body pass in front of them.
+- **Front** elements live on the page, in the band between his face and the captions (y ≈ 1125–1368).
+
+The layout engine places front elements below the face keep-out zone automatically. The face guard then erases anything that would still reach his face.
+
+Only **one front element at a time**, because they share the band. End one before the next starts; `--dry` warns if they overlap. A depth element and a front element can overlap in time.
+
+### masthead (depth): the signature
 
 ```json
-"hook": {
-  "words": 10,                                  // opening words used as the hook (not captioned)
-  "display": ["What?", "Your", "gut", ...],     // optional fixed spelling, one per word
-  "lines": [[0,1,2],[3,4,5,6],[7,8,9]],         // optional, auto-balanced into 2 lines if omitted
-  "accent_from": 7,                             // words from here are coral italic (default: last 2)
-  "kicker": "Daily Habits",                     // small coral caps line above the hook, between dashes
-  "out": {"word": "it", "edge": "start", "offset": -0.12}   // optional, default: 0.12 s before the next word
-}
+{"type": "masthead", "text": "Habits", "in": {"word": "break", "offset": -0.1}, "out": {"t": 19.85}}
+{"type": "masthead", "text": "lifestyle.", "style": "italic", "color": "coral", "in": "improving", "out": "end"}
 ```
-The hook sits on the lower stage (around y 1330). Each word rises in as it's said, a coral swash draws under
-the last line, then all words sink away.
 
-## captions
+A giant serif word above and behind Meet's head, like a magazine masthead. The letters rise in one by one with a low boom. It's sized automatically so his head overlaps only its bottom ~30%.
+
+- Use one word, or two short ones at most. 4–7 letters reads best; long words come out small.
+- `style`: `"caps"` (the default: cream bold capitals) or `"italic"` (as typed, bold italic, usually with `"color": "coral"`).
+- `base.py --spec` reframes clips under a masthead to 1.0x for headroom. So **run base.py after writing the spec**, and re-run it if mastheads move.
+- A masthead must end before a shot change (a whip). Otherwise `--dry` warns: `overlaps a whip transition`.
+- `--dry` reports `head overlaps N%`. Above ~55% a WARNING says the shot is too tight. Use a shorter word, or move it to a shot with more headroom.
+- Use 3–5 per reel: the hook word, the series idea, one or two key nouns, and the final word.
+
+### depth_image (depth)
 
 ```json
-"captions": {
-  "emphasis": ["sleep", "gut health", "lifestyle"],   // coral italic
-  "fixes": {"fibre": "fiber"},                          // display spelling
-  "groups": [2,4,3]                                     // optional manual group sizes
-}
+{"type": "depth_image", "path": "/abs/stomach.png", "side": "right", "width": 330, "in": "digestive", "out": "system"}
 ```
-- One line, baseline y 1480, Libre Baskerville Bold 72.
-- Groups are 5 words or fewer, 24 letters or fewer, and 940 px or narrower. They split at punctuation and pauses and avoid ending on weak words.
-- `--dry` prints the groups.
 
-## Element types
+A transparent PNG standing on the wall beside his head, behind him. `side` is `left` or `right`.
 
-Shared optional keys: `x`, `y` (centre px on 1080×1920) and `sfx` (`thump`, `click`, `tick`, `pop`, `swipe`, `riser`, `none`).
-The default `y` is the stage centre, **1110**.
+### index (front)
 
-### stat
-A number that counts up on a slate card, with an italic label underneath.
 ```json
-{"type": "stat", "value": "70", "suffix": "%", "label": "of your immune system lives in the gut",
- "in": "seventy", "out": {"word": "gut", "occ": 2}}
-```
-Non-numeric `value`s ("8h", "2-3") are shown without counting. Use `prefix` for "₹" or "~".
-
-### list
-Numbered rows ("01 Sleep"). The card grows one row at a time as each item is said, with a click per row.
-```json
-{"type": "list", "title": "How you live", "items": [{"text": "Sleep", "in": "sleep"}, ...],
+{"type": "index", "title": "How you live", "items": [
+   {"text": "Sleep", "in": "sleep"}, {"text": "Stress", "in": "stress"},
+   {"text": "Movement", "in": "movement"}, {"text": "Hydration", "in": "hydration"}],
  "out": {"word": "meal", "edge": "start", "offset": -0.15}}
 ```
-Use 2–5 items. Keep the text short (about 20 characters). The title is optional, shown in small coral caps.
 
-### chips
-Outlined capsules with emoji that swing in one by one and wrap onto rows.
+A numbered index (i. ii. iii. in coral italic). Each item types itself out behind a coral caret, with typewriter keys, as he says it.
+
+- `title` (optional): spaced caps with a hairline.
+- `cols`: 1 or 2. The default is 2 when there are 4 or more items.
+- Up to 3 rows fit. In 2 columns, keep items under ~16 characters.
+
+### ticker (front)
+
 ```json
-{"type": "chips", "items": [{"text": "Fiber", "emoji": "🥦", "in": "fiber"}, ...], "out": "..."}
+{"type": "ticker", "items": [{"text": "Meal timings", "in": "meal"}, {"text": "Fiber", "in": "fiber"}],
+ "out": {"word": "system", "edge": "start"}}
 ```
 
-### keyword
-One phrase slams in (scale 1.6 → 1 with ghost trails and a thump). Coral italic by default.
+Big serif words on a conveyor. Each new item slides in at the right, filled coral. Earlier items turn into outlines and drift off to the left. Use it for fast lists (3–6 items said quickly).
+
+### strike (front)
+
 ```json
-{"type": "keyword", "text": "Daily Habits", "size": 130, "in": "daily", "out": {"word": "no", "edge": "start"}}
+{"type": "strike", "text": "Complicated medical jargon", "in": "complicated", "at": "jargon", "out": "just"}
 ```
-Options: `"italic": false`, `"color": "cream"`. It warns if wider than 1000 px.
 
-### strike
-Text that gets a coral line drawn through it on a chosen word, then dims. Use it for myths and "not this".
+An italic phrase that gets scribbled out with a coral pen stroke at `at` (with a pen-scratch sound), then dims.
+
+### quote (front)
+
 ```json
-{"type": "strike", "text": "Complicated medical jargon", "in": "no", "at": "jargon", "out": {"word": "jargon", "offset": 0.5}}
+{"type": "quote", "text": "Improve your lifestyle, improve your gut.", "in": "sometimes", "out": "end"}
 ```
 
-### ring
-A circular progress ring that fills to `value`%, with centre text and a label.
+A pull quote: a hanging coral “ and italic lines that wipe on. Use it for the takeaway near the end, in 3 lines or fewer.
+
+### stat (front)
+
 ```json
-{"type": "ring", "value": 80, "center": "80%", "label": "of serotonin is made in the gut", "in": "...", "out": "..."}
+{"type": "stat", "value": 70, "suffix": "%", "label": "of your immune cells live in the gut", "in": "seventy", "out": "gut"}
 ```
 
-### quote
-A big coral quotation mark, then the lines unfold. Best for the closing takeaway. `by` is optional.
+A big coral number that counts up, with an italic label beside it (3 short lines at most). `prefix`, `suffix` and `decimals` are optional.
+
+### label (front)
+
 ```json
-{"type": "quote", "text": "Better gut health begins with a better lifestyle.", "in": "sometimes", "out": "end"}
+{"type": "label", "text": "Daily Habits — the series", "in": {"t": 0.15}, "out": {"word": "eat", "edge": "end"}}
 ```
 
-### timeline
-Use 2–5 nodes. A line draws across, and each node pops with a pulse ring on its word.
+Small coral spaced caps that type on, with a hairline. Good during the opening masthead.
+
+### image (front)
+
 ```json
-{"type": "timeline", "title": "After a meal", "nodes": [{"label": "0 min", "at": "eat"}, {"label": "2 hrs", "at": "two"}],
- "in": "...", "out": "..."}
+{"type": "image", "path": "/abs/apple.png", "align": "right", "rotate": -3, "in": "fiber", "out": "sugar"}
 ```
 
-### name_tag
-Top-left lower third. A coral bar grows, then the name and an italic subtitle slide out from behind it. Use it once.
-```json
-{"type": "name_tag", "title": "Dr Meet Desai", "subtitle": "Gut health, made simple", "in": {"shot": 1}, "out": "..."}
-```
-Use subtitle text the user has confirmed. Don't invent credentials.
+The user's picture as a small tilted print with a cream border. Use `border: false` for a cut-out PNG.
 
-### emoji
-A single emoji spins in and floats gently.
-```json
-{"type": "emoji", "char": "🦠", "x": 820, "y": 1050, "size": 150, "in": "bacteria", "out": "..."}
-```
+## What is automatic (not in the spec)
 
-### image
-A transparent PNG supplied by the user, such as a 3D apple or stomach like in his own edits. It swings in with a soft shadow.
-```json
-{"type": "image", "path": "stomach.png", "width": 420, "x": 540, "y": 1100, "in": "digestive", "out": "..."}
-```
-`path` is relative to the spec file. `anim` can be `swing` (default), `rise`, `slam` or `spin`.
+- **Captions:** every spoken word after `skip`, grouped into 1–2 line editorial blocks in the left column with a coral rule. Upcoming words wait as 30% ghosts and light up as he says them.
+- **Transitions and ending:** whip transitions (with a whoosh) at shot changes, and the snapshot ending (shutter, photo print, end card).
+- **Face guard:** face tracking, the keep-out layout, the hard erase and the per-frame check.
 
-## Layout
+## Checklist before rendering
 
-```
-y    0 ┌──────────────────────┐
-  110  │ — Dr Meet Desai      │  brand tag (fixed); name_tag around y 250
-       │                      │
-  300  │   FACE (keep clear)  │  Meet sits high in frame; --dry warns if a card's top is in 300–760
-  760  │                      │
-  900  │  STAGE: graphics     │  default centre y 1110; hook lines ~1150–1400
- 1380  │                      │
- 1480  │  CAPTIONS            │  baseline 1480
- 1600  │  (Instagram UI)      │
- 1920  └──────────────────────┘
-```
-
-## Checklist
-- `--dry`: no SPEC ERROR, no OVERLAP, and no "may cover the face" warning unless you checked that preview.
-- Only one stage graphic at a time, and nothing during the hook.
-- One graphic every 3–6 s. The final takeaway works well as a `quote` that stays until `"end"`.
+1. Run `gfx.py --dry`. There must be no `spec error`, and every `WARNING` must be fixed or knowingly accepted.
+2. Re-run `base.py --spec` whenever mastheads were added or moved.
+3. Run `--preview` at one moment inside every element and at 2–3 points in the ending. *Look* at `previews.jpg`.
+4. Do the full render. The log must end with `FACE GUARD PASSED`, and then `facecheck.py` must say `FACE CHECK PASSED`.

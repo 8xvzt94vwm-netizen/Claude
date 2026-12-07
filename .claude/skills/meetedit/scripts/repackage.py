@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zip a (modified) copy of the skill into a .skill file the user can save again.
 
-  repackage.py SKILL_DIR OUT_DIR      -> OUT_DIR/shreejaedit.skill
+  repackage.py SKILL_DIR OUT_DIR      -> OUT_DIR/<name>.skill
 
 Used after registering a new series, so the new end card becomes part of the saved skill.
 """

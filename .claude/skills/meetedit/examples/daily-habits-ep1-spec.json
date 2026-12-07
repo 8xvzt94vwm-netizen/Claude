@@ -1,42 +1,43 @@
 {
   "title": "Daily Habits - series intro: your gut reacts to how you live",
-  "_plan_flags": "plan.py WORK --series daily-habits",
-  "brand": {"text": "Dr Meet Desai"},
-  "hook": {
-    "words": 10,
-    "display": ["What?", "Your", "gut", "doesn’t", "react", "to", "just", "what", "you", "eat."],
-    "lines": [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]],
-    "accent_from": 7,
-    "kicker": "Daily Habits"
-  },
+  "_flags": {"plan": "--series daily-habits --burned-in 0.585"},
   "captions": {
-    "emphasis": ["live", "sleep", "stress", "movement", "hydration", "meal timings", "fiber", "sugar",
-                 "bowel habits", "digestive system", "daily habits", "body", "change", "gut health", "lifestyle"]
+    "skip": 1,
+    "emphasis": ["live", "sleep", "stress", "movement", "hydration", "daily habits", "body", "change",
+                 "gut health", "lifestyle"]
   },
   "elements": [
-    {"type": "list", "title": "How you live", "items": [
+    {"type": "masthead", "text": "What?", "in": {"t": 0.0}, "out": {"word": "react", "edge": "start"}},
+    {"type": "label", "text": "Daily Habits — the series", "in": {"t": 0.15}, "out": {"word": "eat", "edge": "end"}},
+
+    {"type": "index", "title": "How you live", "items": [
         {"text": "Sleep", "in": "sleep"}, {"text": "Stress", "in": "stress"},
         {"text": "Movement", "in": "movement"}, {"text": "Hydration", "in": "hydration"}],
      "out": {"word": "meal", "edge": "start", "offset": -0.15}},
 
-    {"type": "chips", "items": [
-        {"text": "Meal timings", "emoji": "⏰", "in": "meal"}, {"text": "Fiber", "emoji": "🥦", "in": "fiber"},
-        {"text": "Sugar", "emoji": "🍬", "in": "sugar"}, {"text": "Bowel habits", "emoji": "🚽", "in": "bowel"}],
-     "out": {"word": "system", "edge": "end", "offset": 0.1}},
+    {"type": "ticker", "items": [
+        {"text": "Meal timings", "in": "meal"}, {"text": "Fiber", "in": "fiber"},
+        {"text": "Sugar", "in": "sugar"}, {"text": "Bowel habits", "in": "bowel"}],
+     "out": {"word": "system", "edge": "start"}},
 
-    {"type": "keyword", "text": "Daily Habits", "size": 130, "in": {"word": "daily", "offset": -0.08},
-     "out": {"word": "no", "edge": "start", "offset": -0.15}},
+    {"type": "masthead", "text": "Habits", "in": {"word": "break", "offset": -0.1}, "out": {"t": 19.85}},
 
-    {"type": "strike", "text": "Complicated medical jargon", "in": "no", "at": "jargon",
-     "out": {"word": "jargon", "edge": "end", "offset": 0.5}},
+    {"type": "strike", "text": "Complicated medical jargon", "in": "complicated", "at": "jargon",
+     "out": {"word": "just", "occ": 1, "edge": "start", "offset": -0.15}},
 
-    {"type": "list", "title": "Every episode", "items": [
+    {"type": "index", "title": "Every episode", "cols": 1, "items": [
         {"text": "What’s happening", "in": {"word": "what’s", "occ": 1}},
         {"text": "Why it happens", "in": {"word": "why", "occ": 1}},
         {"text": "How to change it", "in": {"word": "how", "occ": 1}}],
      "out": {"word": "because", "edge": "start", "offset": -0.1}},
 
-    {"type": "quote", "text": "Better gut health begins with a better lifestyle.",
-     "in": {"word": "sometimes", "offset": -0.1}, "out": "end"}
+    {"type": "masthead", "text": "Body", "in": {"word": "inside", "occ": 1, "offset": -0.05},
+     "out": {"word": "body", "edge": "end", "offset": 0.3}},
+
+    {"type": "quote", "text": "Improve your lifestyle, improve your gut.",
+     "in": {"word": "sometimes", "offset": -0.1}, "out": "end"},
+
+    {"type": "masthead", "text": "lifestyle.", "style": "italic", "color": "coral",
+     "in": {"word": "improving", "occ": 1, "offset": -0.1}, "out": "end"}
   ]
 }

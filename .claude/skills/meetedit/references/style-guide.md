@@ -1,77 +1,111 @@
-# Dr Meet Desai house style
+# Dr Meet Desai house style: "Editorial Depth"
 
-The fonts and palette come from Meet's own edit ("Dr_Meet_Gut_Health_Daily_Habits_Baskerville_v6"). The motion language was
-designed for this skill to be sharper and more editorial than /shreejaedit's soft, bubbly style. It's implemented in
-`scripts/gfx.py`. Read this before designing a new element type, so it matches.
+The fonts and palette come from Meet's own edit ("Dr_Meet_Gut_Health_Daily_Habits_Baskerville_v6"). The
+look is a printed magazine laid over cinema footage. It is deliberately the opposite of /shreejaedit's soft,
+bubbly card style:
+
+- no cards, pills, chips, bubbles, emoji or pop-ins
+- type sits straight on the picture or on the page
+- titles stand *behind* the subject
+
+Everything is implemented in `scripts/base.py` (picture) and `scripts/gfx.py` (graphics). Read this before designing a new element type.
+
+## The one rule: Meet's face is never covered
+
+The rule is enforced by the code, not left to taste:
+
+1. **Track.** `common.face_track` maps the face detections through each frame's crop (`framing.json`), giving his face position on every output frame.
+2. **Keep out.** The keep-out zone is `cx ± 0.8w`, from `cy − 1.0w` (above the hair) to `cy + 0.8w` (chin and neck). It is the union over ±0.25 s, and full width during whips.
+3. **Lay out.** `band()` places every front element below the keep-out zone. If an element doesn't fit, the render stops with a spec error rather than overlapping.
+4. **Erase.**
+   - **Front layer:** after drawing, its alpha is multiplied by zero inside the keep-out rectangle, feathered 28 px outward.
+   - **Depth layer:** it is cut by the person matte and by a face ellipse (0.68w × 0.80w) that contains the whole face box. That ellipse protects the face even if segmentation fails.
+5. **Prove.** gfx.py counts frames with any graphic pixel in the face box (`FACE GUARD`). `facecheck.py` re-detects the face in the clean footage and compares the final video pixel by pixel (`FACE CHECK`).
+
+Never weaken any of these. A new element type must draw only into the front or depth canvas, so it is erased like everything else.
 
 ## Palette
 
 | Name | RGB | Hex | Use |
 |---|---|---|---|
-| SLATE | 15, 28, 32 | #0F1C20 | gradient, card fill (alpha ~232), iris backdrop |
-| SLATE2 | 28, 46, 52 | #1C2E34 | lighter slate, end-card top |
-| CREAM | 250, 243, 232 | #FAF3E8 | main text |
-| CORAL | 219, 142, 94 | #DB8E5E | accent: emphasis, underline, rules, numbers, iris |
-| CORAL_L | 240, 182, 142 | #F0B68E | secondary accent: labels, subtitles |
-| INK | 10, 18, 21 | | all shadows |
-| divider | 70, 92, 98 | | list dividers, timeline track |
+| CREAM | 250, 243, 232 | #FAF3E8 | text, masthead letters, photo-print border, hairlines (alpha 60–90) |
+| CORAL | 219, 142, 94 | #DB8E5E | accent: emphasis words, numerals, caret, rules, strike pen, the newest ticker item, italic mastheads |
+| INK | 17, 15, 14 | #110F0E | the page (warm near-black, with fine grain) |
+| shadow | 0, 0, 0 | | soft text shadows at alpha 0.38–0.5 |
+
+The series end cards keep the slate (#0F1C20) of Meet's original design. Only the cards use it.
 
 ## Type (Libre Baskerville, OFL)
 
 | Use | Face | Size |
 |---|---|---|
-| Hook | Bold, last words Bold Italic coral | 96 (auto-shrinks) |
-| Captions | Bold, emphasis Bold Italic coral | 72 |
-| Stat number | Bold 170 + Bold Italic suffix 84 | |
-| List rows | Bold Italic coral numbers 44 + Bold 50 text | |
-| Labels, quotes | Italic 40–50 | |
-| Small caps titles | Regular 28, letter-spaced +4, CORAL_L | |
-| Brand tag | Bold 30, cream, with a short cream dash | |
+| Masthead | Bold caps, tracking +3.5%, or Bold Italic | auto, up to ~430 px |
+| Captions | Bold 70; emphasis Bold Italic 76 coral | 1–2 lines, left column, line height 90 |
+| Index | Italic 44 coral numerals (i. ii.) + Bold 52 | spaced-caps title Bold 26 coral |
+| Ticker | Bold 104: coral fill for the newest item, cream 2 px outline for older ones | |
+| Strike | Italic 66 | coral pen line 7 px |
+| Quote | Bold Italic 56 + Bold 190 coral “ | |
+| Stat | Bold 150 coral + Italic 40 label | |
+| Label, brand | Bold 26–28 / 23, spaced caps | |
 
-## Frame
+## Layout (1080 × 1920)
 
-- A slate gradient rises from y 820 (alpha 0), reaches about 0.84 by y 1440, and is a little stronger near the bottom. It's always on during the speaking part.
-- **Lower stage:** graphics are centred around y 1110, and captions sit at baseline 1480. The face (y ≈ 300–760) stays clear.
+- **Column:**
+  - Captions and front graphics share the left edge `COL_X = 112`; the coral column rule sits at x = 82.
+  - The right edge is `RIGHT_X = 935`, clear of the Reels buttons.
+  - Nothing goes above y = 96 (`TOP_SAFE`).
+- **Captions:** the last baseline is at y = 1548.
+- **Front band:** y = 1125–1368, starting at least 34 px below the face keep-out zone.
+- **Depth zone:** above and around his head. A masthead's baseline sits so that his hair overlaps about 30% of the letter height (20% for italics).
+- **Page:**
+  - **solid** (burned-in source): fades in over 170 px and is opaque from `lower × 1920 − 16`.
+  - **soft** (raw footage): a gradient from y = 1080 to 1440, reaching 84% at most.
 
-## Motion vocabulary
+## Picture (base.py)
 
-- **Mask rise** (signature): the element slides up into view from behind an invisible line at its own bottom edge. It uses expo-out over 0.26–0.45 s, travels 55–70% of its height, and settles from 1.04 to 1.0 in scale.
-- **Exit:** sinks 40 px with an ease-in fade (0.18–0.25 s). Hook words sink back behind their mask.
-- **Captions:**
-  - Words rise in individually 0.07 s before they're spoken.
-  - A 5 px coral underline glides from the previous word to the active word (expo, 0.18 s).
-  - Groups hard-cut. Before a pause of 0.6 s or more they lift 18 px and fade instead.
-- **Slam:** scale 1.6 → 1 (expo, 0.28 s) with two ghost copies at 22% and 10% alpha. Used for keywords.
-- **Swing:** scale 0.7 → 1 with back-ease and a −8° rotation settle. Used for chips and images.
-- **Spin:** −40° and scale 0.3 → 1, then a ±6 px float. Used for emoji.
-- **Draw-ons:**
-  - Card top rules (coral, 4 px) and list dividers draw in left to right (ease-in-out).
-  - Strike lines draw on their word.
-  - Rings fill over 0.8 s, and stats count up over 0.7 s (ease-out cubic).
-- **Iris to end card:** a coral disc grows from the centre over 0.30 s (ease-in), then a hole opens over 0.45 s (expo), revealing the series card. A riser plays before it and a thump at the reveal.
+- **Grade:** warm mid-tones, slightly cool shadows, contrast 1.06. A light sharpen, then grain (σ ≈ 3.4, 2 px), then a soft vignette (corners −24%).
+- **Framing:** jump cuts alternate 1.06x and 1.18x, each with a 2.5% push and a sideways drift whose direction alternates. Clips under a masthead are framed at 1.0x for headroom.
+- **Shot changes:** a horizontal whip, 4 frames out and 5 frames in, with a 0.55-width slide, motion blur and a whoosh.
+- **Static overlays:** when the source has burned-in overlays, static name tags and watermarks are inpainted away.
+- **End card:** shown exactly as designed (no grade or grain), with a slow 3.5% push.
+
+## Motion
+
+| Thing | Motion |
+|---|---|
+| Masthead in | Letters rise 50% of their height and tighten from 107% tracking, staggered 45 ms, expo-out 0.6 s, with a low boom |
+| Masthead out | Letters lift 22% and fade, right to left, over 0.3 s |
+| Caption group | Lines slide up 24 px and fade in (60 ms stagger). Each word goes from 30% ghost to full (coral if emphasised) 50 ms before it is spoken. Exit: up 14 px and fade |
+| Column rule | Grows down while captions run; shrinks up in pauses over 0.6 s |
+| Index | The numeral appears first, then the text types at 30 characters a second behind a coral caret (keys sound), then a hairline draws |
+| Ticker | The strip eases left (expo 0.55 s) so the newest item lands right-aligned, filled coral; older items cross-fade to outlines; a slow 16 px/s drift |
+| Strike | Lines rise in; at `at` a wavy coral pen stroke draws across (0.32 s) with a scratch sound, then the text dims to 55% |
+| Quote | The “ drops in 30 px; lines wipe on left to right, staggered 0.16 s |
+| Ending | Shutter sound. The last frame freezes and shrinks to 63% inside a cream print border (expo 0.42 s), tilts −3.5°, holds, then falls off down-left (−14°) with a whoosh, revealing the end card |
 
 ## Sound
 
-- **thump:** 95 → 45 Hz body with a click, 0.22 s. Used on the hook start, stats, keywords and the iris.
-- **click:** a 35 ms bright tick. Used on list rows and chips.
-- **tick:** 1.8 kHz, 30 ms. Used on counters (8 ticks) and timeline nodes.
-- **swipe:** a 0.22 s noise sweep. Used on the hook swash, rings, quotes and strikes.
-- **riser:** a 0.45 s noise sweep into the iris.
-- **Mix:** -14 LUFS integrated, -1.5 dBTP, linear two-pass loudnorm.
+Every effect is synthesised in gfx.py (no files):
 
-## Cutting and framing (shared engine)
+- `boom`: masthead
+- `keys`: typewriter, for index, label and strike text
+- `scratch`: strike
+- `whoosh`: whips and the ending
+- `slide`: ticker items and photos
+- `swell`: quote and depth image
+- `shutter`: ending
+- `tick`: stat
 
-This works exactly like /shreejaedit:
-- pauses are trimmed (0.22 / 0.14 / 0.10 s by punctuation);
-- 1.10× / 1.26× face-centred punch-ins alternate with a 3% push, and each new shot gets a 7% settle;
-- the grade is contrast 1.04, saturation 1.10, light unsharp; output is 1080×1920, 30 fps.
+The voice is untouched. The mix is normalised to -14 LUFS / -1.5 dBTP.
 
-The speech threshold adapts to the room: −40 dB, or 10 dB above the noise floor.
+## Designing a new element
 
-## Series end cards
+Subclass `El` in gfx.py:
 
-`assets/series/<slug>/endcard.png` is fixed per series. `scripts/make_endcard.py` designs a new card in this style:
-- a slate gradient with a warm glow and faint coral arcs;
-- "DR MEET DESAI" in spaced caps;
-- the series title in Bold, with the last word in coral italic;
-- a coral rule, an italic kicker, and a coral-outlined call-to-action pill.
+- Set `depth = True` only if it belongs behind Meet.
+- Get the vertical position from `band()` for front elements.
+- Draw with `put_text` / `paste`.
+- Register it in `BUILDERS`.
+- Document it in `graphics-spec.md`.
+
+Keep to the palette and typefaces, and use no boxes behind text. It should enter with a rise, type-on or wipe; never a pop or bounce.

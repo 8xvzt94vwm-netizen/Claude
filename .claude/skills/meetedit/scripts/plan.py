@@ -2,12 +2,17 @@
 """Step 2: plan the snappy re-cut (edit decision list) and per-clip framing.
 
   plan.py WORKDIR --series SLUG|none [--skill-dir DIR] [--wide-shots auto|""|0,2] [--wide-entry 1,3]
+          [--burned-in 0.58|none]
 
 - Speech regions come from the loudness envelope; pauses are trimmed to punctuation-aware targets
   (0.22 s after . ? !, 0.14 s after a comma, 0.10 s elsewhere), snapped to frames, split at shot changes.
 - Any static, silent end card already in the source is dropped and the series end card is appended,
   held for the series' hold_seconds, so every episode of a series ends on the identical image.
-- Framing: faces are centred; jump cuts alternate 1.10x / 1.26x punch-ins with a slow 3% push.
+- Framing (Meet): faces are centred; jump cuts alternate a 1.06x "wide" and a 1.18x "close" frame, each with a slow
+  2.5% push and a sideways drift whose direction alternates. base.py reframes clips under depth titles to 1.0x.
+- --burned-in: the source already has burned-in captions/graphics from this fraction of the height down (an
+  already-edited export). gfx.py then lays an opaque page over that band and base.py paints out static overlays
+  such as a corner name tag. Use "none" (default) for raw camera footage.
   --wide-shots: shots kept un-cropped (1.0x), "auto" = the opening shot if it is shorter than 4 s.
   --wide-entry: shots whose FIRST clip stays wide (e.g. a shot where something is handed into frame).
 Writes WORKDIR/plan.json.
@@ -20,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import series as series_mod
 
-BASE, PUNCH = 1.10, 1.26
+BASE, PUNCH = 1.06, 1.18
 
 
 def ints(s):
@@ -34,6 +39,7 @@ def main():
     ap.add_argument('--skill-dir', default=str(HERE.parent))
     ap.add_argument('--wide-shots', default='auto')
     ap.add_argument('--wide-entry', default='')
+    ap.add_argument('--burned-in', default='none')
     a = ap.parse_args()
     WORK = a.work
 
@@ -101,7 +107,7 @@ def main():
         return c if c in '.,?!' else ''
 
     # ---------- keep ranges: trim every pause to its target length
-    keep, start = [], 0.0
+    keep, start = [], max(0.0, regions[0][0] - 0.15)   # open on the first word, no dead air
     for k in range(len(regions) - 1):
         e, s2 = regions[k][1], regions[k + 1][0]
         p = punct_before(s2 - 0.01)
@@ -169,9 +175,13 @@ def main():
         new_shot = c['shot'] != prev_shot
         alt = 0 if new_shot else alt + 1
         c['scene_entry'] = new_shot and c['out0'] > 0
+        c['drift'] = 1 if alt % 2 == 0 else -1
         prev_shot = c['shot']
-        if c.get('endcard') or c['shot'] in wide:
-            c.update(zoom=1.0, push=0.035, fx=SW / 2, fy=SH * 0.406)
+        if c.get('endcard'):
+            c.update(zoom=1.0, push=0.035, fx=SW / 2, fy=SH * 0.406, drift=0)
+            continue
+        if c['shot'] in wide:
+            c.update(zoom=1.0, push=0.03, fx=SW / 2, fy=SH * 0.406)
             continue
         dets = [d for d in faces if c['src0'] / FPS <= d[0] < c['src1'] / FPS and d[3] > mn]
         if not dets:
@@ -181,7 +191,7 @@ def main():
         if c['shot'] in wide_entry and alt == 0:
             c.update(zoom=1.0, push=0.05)
         else:
-            c.update(zoom=BASE if alt % 2 == 0 else PUNCH, push=0.03)
+            c.update(zoom=BASE if alt % 2 == 0 else PUNCH, push=0.025)
 
     # ---------- words on the output timeline
     body = out[:-1] if endcard else out
@@ -203,7 +213,9 @@ def main():
         if e <= s: e = s + 0.12
         ow.append(dict(text=w['text'], t0=round(s, 3), t1=round(e, 3)))
 
-    plan = dict(fps=FPS, sw=SW, sh=SH, src=an['src'], source=an['source'], total_frames=total,
+    burned = None if a.burned_in in ('none', '', '0') else dict(lower=float(a.burned_in))
+    plan = dict(fps=FPS, sw=SW, sh=SH, src=an['src'], source=an['source'], total_frames=total, burned_in=burned,
+                scenes=an['scenes'],
                 speech_end_frame=speech_end, endcard=endcard, clips=out, words=ow,
                 thresholds=dict(on=TH_ON, ext=TH_EXT))
     json.dump(plan, open(f'{WORK}/plan.json', 'w'), indent=1)
