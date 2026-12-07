@@ -1,0 +1,55 @@
+{
+  "title": "Before the Two Lines EP 3 - when to start planning a baby (approved edit)",
+  "_plan_flags": "plan.py WORK --series before-the-two-lines --wide-entry 1   (shot 1 opens with the baby being handed into frame)",
+  "hook": {
+    "words": 6,
+    "display": ["Planning", "to", "have", "a", "baby", "someday?"],
+    "lines": [[0, 1, 2], [3, 4, 5]],
+    "pink_from": 4,
+    "emoji": "👶",
+    "out": {"shot": 1, "offset": -0.16}
+  },
+  "captions": {
+    "emphasis": ["gynecologist", "3 months", "doctor", "mother", "earlier", "better", "health", "lifestyle",
+                 "mental", "readiness", "well-being", "career", "finances", "time", "informed", "decisions",
+                 "two", "lines", "someday"],
+    "groups": [2, 3, 4, 1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 2, 2, 3, 5, 1, 2, 2, 2, 1, 5, 5, 4, 5, 5, 2, 2, 4]
+  },
+  "elements": [
+    {"type": "name_tag", "title": "Dr. Shreeja", "subtitle": "DOCTOR  &  MOTHER",
+     "in": {"shot": 2, "offset": 0.12}, "out": {"word": "ideally", "edge": "start", "offset": -0.30}},
+
+    {"type": "stat_card", "number": "3", "big": "months", "small": "before conception",
+     "in": {"word": "3", "offset": -0.12}, "out": {"shot": 3, "offset": 0.20}},
+
+    {"type": "chips",
+     "items": [{"label": "Doctor", "emoji": "🩺", "in": "doctor"},
+               {"label": "Mother", "emoji": "🤱", "in": "mother"}],
+     "out": {"word": "thinking", "edge": "end", "offset": 0}},
+
+    {"type": "timeline", "title": "START THINKING EARLY",
+     "nodes": [{"label": "6 months", "at": "6"}, {"label": "1 year", "at": "1"}, {"label": "2 years", "at": "2"}],
+     "in": {"word": "maybe", "offset": -0.12}, "out": {"word": "better", "edge": "end", "offset": 0.12}},
+
+    {"type": "sticker", "text": "the earlier, the better", "emoji": "✨",
+     "in": {"word": "earlier", "occ": 1, "offset": -0.04}, "out": {"word": "better", "edge": "end", "offset": 0.12}},
+
+    {"type": "chip_grid",
+     "items": [{"label": "Health", "emoji": "💪", "in": "health"},
+               {"label": "Lifestyle", "emoji": "🥗", "in": "lifestyle"},
+               {"label": "Mental readiness", "emoji": "🧠", "in": "mental"},
+               {"label": "Well-being", "emoji": "🌸", "in": "well-being"},
+               {"label": "Career", "emoji": "💼", "in": "career"},
+               {"label": "Finances", "emoji": "💰", "in": "finances"}],
+     "out": {"min": [{"word": "baby", "occ": 1, "edge": "end", "offset": 0.1}, {"shot": 5, "offset": 0.1}]}},
+
+    {"type": "pill", "text": "Give yourself time", "emoji": "⏳",
+     "in": {"word": "time", "offset": -0.08}, "out": {"word": "before", "occ": 1, "edge": "start", "offset": -0.08}},
+
+    {"type": "steps",
+     "items": [{"label": "Fix", "in": "fix"}, {"label": "Prepare", "in": "prepare"}, {"label": "Decide", "in": "informed"}],
+     "out": {"word": "before", "occ": 1, "edge": "start", "offset": -0.08}},
+
+    {"type": "test_strip", "bars": ["two", "lines"], "in": {"word": "two", "offset": -0.16}, "out": "end"}
+  ]
+}
