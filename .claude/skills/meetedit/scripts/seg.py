@@ -1,4 +1,4 @@
-"""Person segmentation for depth titles (text that sits BEHIND Meet).
+"""Person segmentation (Meet vs. everything else), used to keep his hands when cleaning burned-in graphics.
 
 DeepLabV3 MobileNetV3 (torchvision, COCO/VOC 'person' class) at 360x640, refined to full resolution with a guided
 filter so hair and shoulder edges follow the picture. Results are cached per frame in WORKDIR/seg/.

@@ -5,10 +5,12 @@
 - ffmpeg/ffprobe with the zscale and tonemap filters (Ubuntu's ffmpeg has them; they're needed for iPhone HDR clips).
 - Python 3:
   - torch, torchaudio and torchvision (CPU wheels from download.pytorch.org); torchvision runs the person
-    segmentation behind the depth titles
+    matte used when cleaning burned-in graphics out of an already-edited source
   - openai-whisper
   - `opencv-python-headless<5` (OpenCV 5 dropped `CascadeClassifier`)
   - pillow and numpy
+- npm, once, for the full Fluent 3D emoji set (`@lobehub/fluent-emoji-3d@1.1.0`, MIT, about 40 MB), cached in
+  `~/.cache/meetedit/fluent-emoji-3d` (or `$MEETEDIT_CACHE`). The 87 bundled illustrations work without it.
 - Node with Playwright and Chromium, for iCloud links only (`fetch_icloud.js` for Photos shares, `fetch_icloud_drive.js` for Drive links). Both are preinstalled in Claude cloud sessions. Don't reinstall Playwright there.
 - **Models:** Whisper medium (~1.5 GB, cached in `~/.cache/whisper`), wav2vec2 base 960h (~360 MB) and
   DeepLabV3-MobileNetV3 (~42 MB), both in `~/.cache/torch/hub`. `setup.sh` pre-downloads them.
@@ -23,7 +25,7 @@
 | iCloud Drive links (`icloud.com/iclouddrive/...`) | `drive.icloud.com` and a partition host such as `p198-docws.icloud.com` |
 | Whisper model | `openaipublic.azureedge.net` |
 | torch wheels, wav2vec2 and segmentation models | `download.pytorch.org`, `download-r2.pytorch.org` |
-| pip / apt / npm | package registries (allowed by default) |
+| pip / apt / npm (incl. the 3D emoji package) | package registries (allowed by default) |
 
 When a request is refused by the proxy, the `[agent-proxy]` lines in the command output name the host.
 Ask for exactly that host with the environment tools. Never route around a block, for example by calling
@@ -37,14 +39,15 @@ iCloud's CloudKit API directly with made-up headers.
 | Download is a `.zip` | `python3 -I -m zipfile -e file.zip outdir/`, then pick the video. |
 | `cv2` has no `CascadeClassifier` | `pip install --force-reinstall "opencv-python-headless<5"` |
 | Whisper words drift by ~0.3 s | That's normal for Whisper alone. wav2vec2 alignment fixes it for English. If alignment failed (the log says so), check that torchaudio is installed. |
-| Odd words in captions | Add `captions.fixes` in the spec. |
+| Odd words in the SRT | Add `"fixes": {"misheard": "correct"}` to the spec. On-screen text is what you write in the blocks. |
+| `illustration {...} not found` | Use a bundled name (`references/graphics-spec.md` lists them), or run `setup.sh` so any `emoji` resolves from the full 3D set. |
+| `block N "..." is on screen only 0.4s` | Two `in` times are too close: merge the blocks or move one. |
+| `block N: moved down Npx to stay below Meet's face` | Not an error: he leaned down and the guard moved the block. If it says "still Npx short", that block gets partly erased near his face; use fewer lines there. |
 | `SPEC ERROR: word 'x' occ N not found` | Check the word list printed by `analyze.py`. Repeated words need `occ`, and numbers appear as digits ("3", not "three") when Whisper wrote digits. |
 | Colours look washed out | The source was HDR. `analyze.py` tone-maps HLG/PQ automatically; check that the log says `hdr=True`. |
 | `No module named torchvision` | Run `setup.sh` (CPU wheel from download.pytorch.org). |
-| A depth title shows through Meet's hair or shoulder edge | The person matte missed there (busy background, motion blur). Move the masthead to a calmer moment or shorter word; the face itself is always protected by the face ellipse. |
-| `spec error: ... needs Npx but only Mpx are free` | That front element doesn't fit between his face and the captions in that moment (often a close shot). Shorten it, use fewer rows, or move it. |
-| `FACE GUARD FAILED` / `FACE CHECK FAILED` | Never deliver. Look at `facecheck.jpg`, find the element on screen at those times, and fix the spec; if the face track was wrong (a second face, a turned head), report it. |
-| Old captions or a name tag show through | The source is an edit, not raw footage: re-run `plan.py --burned-in <fraction>` and `base.py`. |
-| A close frame crops something important at the start of a shot | `plan.py ... --wide-entry <shot>` (or `--wide-shots <shot>` for the whole shot). |
+| `FACE GUARD FAILED` / `FACE CHECK FAILED` | Never deliver. Look at `facecheck.jpg`, find the block on screen at those times, and fix the spec; if the face track was wrong (a second face, a turned head), report it. |
+| Old captions, illustrations or a name tag show through | The source is one of his finished reels, not raw footage: re-run `plan.py --burned-in 0.52` and `base.py`. Faint ghosts that remain usually sit under the new blocks; if one shows in a gap, move a block's `in` to cover it or ask for the raw export. |
+| The gradient looks doubled (very dark bottom) | `base.py` decides from the bottom rows whether his gradient is already baked in (`framing.json: gradient_baked`). If it guessed wrong, check `base.log`. |
 | A cut feels too tight | Pause targets live in `plan.py`. Change them only if the user wants the house rhythm changed for every episode. |
 | Artifact asset upload fails | Assets are capped at 20 MiB. Make a 2-pass x264 copy (about 3.5 Mbit/s for 40 s). |

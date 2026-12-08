@@ -8,6 +8,9 @@
     "gut habits",
     "gut health habits"
   ],
-  "endcard": "endcard.png",
-  "hold_seconds": 2.2
+  "cta": [
+    ["Follow the", "cream"],
+    ["Daily Habits series.", "coral"]
+  ],
+  "cta_seconds": 1.2
 }

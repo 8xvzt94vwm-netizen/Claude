@@ -1,156 +1,133 @@
-# spec.json reference (Editorial Depth)
+# spec.json reference
 
-`spec.json` only says **what** appears and **when**. How it looks and moves is fixed in `scripts/gfx.py`.
-Copy the shape of `examples/daily-habits-ep1-spec.json`.
+`spec.json` says **what** appears on screen and **when**. The look (fonts, sizes, colours, positions, motion) is
+fixed in `gfx.py`, because it is his look, measured from his own reels (`style-guide.md`). Don't try to restyle
+through the spec.
 
 ```json
 {
-  "title": "free text, for you",
-  "page": "auto",
-  "brand": {"text": "Dr Meet Desai"},
-  "captions": {"skip": 1, "emphasis": ["sleep", "gut health"], "fixes": {"fibre": "fiber"}, "groups": [5, 4]},
-  "elements": [ ... ]
+  "series": "daily-habits",
+  "fixes": {"fibre": "fiber"},
+  "blocks": [
+    {"in": {"t": 0.05}, "lead": "Your gut reacts to", "lines": ["more than", "what you eat."], "swash": true},
+    {"in": "how you live", "lines": ["How you live", "matters too."], "arcs": true},
+    {"in": "your sleep", "caption": ["Sleep. Stress.", "Movement. Hydration."],
+     "illus": [{"name": "moon", "at": "sleep"}, {"name": "spiral", "at": "stress"}]},
+    {"in": "why is it", "side": ["Why it happens.", "What you can", "change."],
+     "illus": [{"name": "stomach", "id": "stomach"}]}
+  ]
 }
 ```
 
-## Time references
+- `series`: for your notes only. The series (and so the ending line) comes from `plan.py --series`.
+- `fixes`: mis-heard word → correct spelling. Applies to the SRT only; on-screen text is whatever you write.
+- `blocks`: the reel, idea by idea, in order.
 
-Every `in`, `out` and `at` uses one of these forms:
+## The one rule of his reels: one block on screen, always
 
-| Form | Meaning |
+Every block **comes in** at its `in` time and **leaves 0.10 s before the next block comes in**. There are no gaps
+and no overlaps, from the first word to the end. The last block before the ending stays until the call to action
+(CTA). Don't write `out`, except to cut a block short on purpose; a block is then empty-screen until the next.
+
+The CTA ("Follow the / Daily Habits series.") is added automatically as the final block. It comes in as he
+finishes his last word and holds for the series' `cta_seconds`. Don't write it in the spec.
+
+Aim for a new block every 1.6–3 s, one per spoken idea, as he does (13 blocks in his 33 s intro). A block shorter
+than 0.6 s gets a warning: merge it with a neighbour or move its `in`.
+
+## Block kinds
+
+### headline: the default (`lines`)
+
+Big centred Baskerville lines over the gradient: **line 1 cream, the rest coral**. They're auto-sized to fit
+900 px, 92 px max, so short lines come out big.
+
+| field | meaning |
 |---|---|
-| `"sleep"` | the word *sleep* (first occurrence). `in` → 0.06 s before it starts; `out` → 0.10 s after it ends |
-| `{"word": "what’s", "occ": 1}` | the 2nd occurrence (`occ` counts from 0) |
-| `{"word": "meal", "edge": "start", "offset": -0.15}` | explicit edge and offset in seconds |
-| `{"word": "gut health"}` | a phrase: the first word's start / last word's end |
-| `{"t": 4.2}` or `4.2` | output seconds (only when no word fits) |
-| `{"shot": 2, "offset": 0.3}` | 0.3 s after shot 2 starts |
-| `{"min": [ref, ref]}` / `{"max": [...]}` | earliest / latest of several |
-| `"end"` | when speech ends (the snapshot ending starts here) |
+| `lines` | 1–3 lines. Each is a string, or `["text", "cream"\|"coral"]` to override the colour. Two lines is his usual. |
+| `lead` | Optional small cream line (44 px) above, for a hook that runs into the headline: `"Your gut reacts to"`. |
+| `swash` | `true`: a coral smile-curve under the block that draws itself in. Use once, on the hook. |
+| `arcs` | `true`: three coral arcs ripple out from the end of the last line. For "too", "also", knock-on effects. |
+| `strike` | `{"line": 2, "at": "jargon"}`: a cream line strikes through that line (1-based; default the last) at `at`, drawn left to right. For "no …", "not …", myths. |
+| `size` | Force a size in px. Rarely needed. |
 
-Words are matched without regard to case or punctuation ("What’s," = "whats"). Run `gfx.py --dry`: a bad reference stops with `spec error:` and suggests close matches.
+**Writing headlines.** Paraphrase into his punchy written voice. Don't transcribe:
 
-## Top-level keys
+- "Your gut health is influenced by more than what you eat" → lead "Your gut reacts to" + "more than / what you eat."
+- "we'll break down your daily habits" → "Your daily habits, / broken down."
 
-- **`page`**:
-  - `"auto"` (default) becomes `"solid"` when `plan.py` was run with `--burned-in`. That means the source already has captions or graphics burned into its lower part, and an opaque page hides them.
-  - Otherwise `"auto"` becomes `"soft"`: a dark gradient for legibility over raw footage.
-  - `"none"` means no page.
-- **`brand`**: the small spaced-caps name at the top left. It hides itself while a masthead is up.
-- **`captions`**:
-  - `skip`: leave the first N words out of the captions because a masthead says them (e.g. "What?"). They still go into the SRT.
-  - `emphasis`: words or phrases shown in **coral bold italic** (10–20 key terms). A multi-word phrase is never split across caption groups.
-  - `fixes`: display corrections for mis-heard words (`{"heard": "meant"}`). Never change what was said.
-  - `groups`: manual group sizes (word counts) if `--dry` shows an awkward split. Usually leave it out.
+End a finished thought with a full stop. Let line 1 run into line 2 ("Sometimes, / better gut health" → next block
+"starts with improving / your lifestyle."). Keep each line ≤ 20 characters, so the size stays above about 75 px.
 
-## Elements
+### caption: under 3D illustrations (`caption` + `illus`)
 
-There are two families of elements:
+When he **lists things**, or names something you can picture, use 1–2 small cream lines low on the gradient, with
+3D illustrations standing on the desk above them. Each illustration pops up as he says its word.
 
-- **Depth** elements stand *behind* Meet. His head and body pass in front of them.
-- **Front** elements live on the page, in the band between his face and the captions (y ≈ 1125–1368).
+| field | meaning |
+|---|---|
+| `caption` | 1–3 lines, all cream, 54–58 px. Lists become "Sleep. Stress. / Movement. Hydration." |
+| `illus` | 1–4 illustrations, left to right, each `{"name": ..., "at": <time ref>, "size": px, "id": ..., "dy": px}`. |
 
-The layout engine places front elements below the face keep-out zone automatically. The face guard then erases anything that would still reach his face.
+### side: illustration left, text right (`side` + `illus`)
 
-Only **one front element at a time**, because they share the band. End one before the next starts; `--dry` warns if they overlap. A depth element and a front element can overlap in time.
+His layout for an explanation that sits next to one object. It has 2–4 lines on the right (first cream, rest
+coral) and one illustration on the left.
 
-### masthead (depth): the signature
+| field | meaning |
+|---|---|
+| `side` | 2–4 lines, 57 px, centred at x 702. Keep each line ≤ 16 characters. |
+| `illus` | One illustration (as above). |
 
-```json
-{"type": "masthead", "text": "Habits", "in": {"word": "break", "offset": -0.1}, "out": {"t": 19.85}}
-{"type": "masthead", "text": "lifestyle.", "style": "italic", "color": "coral", "in": "improving", "out": "end"}
-```
+## Illustrations
 
-A giant serif word above and behind Meet's head, like a magazine masthead. The letters rise in one by one with a low boom. It's sized automatically so his head overlaps only its bottom ~30%.
+Each entry takes exactly one of:
 
-- Use one word, or two short ones at most. 4–7 letters reads best; long words come out small.
-- `style`: `"caps"` (the default: cream bold capitals) or `"italic"` (as typed, bold italic, usually with `"color": "coral"`).
-- `base.py --spec` reframes clips under a masthead to 1.0x for headroom. So **run base.py after writing the spec**, and re-run it if mastheads move.
-- A masthead must end before a shot change (a whip). Otherwise `--dry` warns: `overlaps a whip transition`.
-- `--dry` reports `head overlaps N%`. Above ~55% a WARNING says the shot is too tight. Use a shorter word, or move it to a shot with more headroom.
-- Use 3–5 per reel: the hook word, the series idea, one or two key nouns, and the final word.
+- `"name"`: a bundled illustration in `assets/illus/`. `stomach` is **his own** drawing (use it for the gut,
+  digestion, the body inside). The 3D ones are listed below.
+- `"emoji"`: any emoji, as the character (`"🥦"`) or its Unicode name (`"broccoli"`). It's looked up in the full
+  Fluent 3D set that `setup.sh` downloads (`~/.cache/meetedit/fluent-emoji-3d`).
+- `"image"`: a PNG with transparency (path absolute or relative to the spec), for the user's own art. Used as is.
 
-### depth_image (depth)
+The 3D emoji get his muted, clay-like finish automatically. His own art is left untouched.
 
-```json
-{"type": "depth_image", "path": "/abs/stomach.png", "side": "right", "width": 330, "in": "digestive", "out": "system"}
-```
+Options:
 
-A transparent PNG standing on the wall beside his head, behind him. `side` is `left` or `right`.
+- `at`: when it pops (a time reference; default: with the block, 0.12 s apart).
+- `size`: height in px (default 320/280/240/230 for 1/2/3/4 items; 290 in a side block).
+- `dy`: nudge down (+) or up (−).
+- `id`: the same `id` in back-to-back blocks makes the illustration **glide** to its new place instead of popping
+  again, as his stomach does from caption → caption → side.
 
-### index (front)
+Bundled 3D names: alarm-clock, anxious-face, apple, avocado, banana, beans, bed, beer, bowl, brain, bread, broccoli,
+bulb, burger, calendar, candy, carrot, chart-up, check, cheese, chili, cigarette, clipboard, coffee, cross,
+cucumber, dna, doughnut, egg, fire, fries, garlic, ginger, grapes, heart, hourglass, kiwi, leafy-greens, lemon,
+lightning, lollipop, lungs, magnifier, mango, meat, microbe, milk, mobile-off, moon, muscle, nauseated-face, onion,
+peanuts, phone, pill, pizza, plate, rice, runner, running-shoe, salad, salt, scale, sleeping-face, soft-drink,
+spiral, stethoscope, stomach-ache, stopwatch, sun, sweat, syringe, tap-water, tea, test-tube, thermometer,
+tired-face, toilet, toilet-paper, tooth, warning, water-drop, watermelon, weight, wine, yoga, zzz.
 
-```json
-{"type": "index", "title": "How you live", "items": [
-   {"text": "Sleep", "in": "sleep"}, {"text": "Stress", "in": "stress"},
-   {"text": "Movement", "in": "movement"}, {"text": "Hydration", "in": "hydration"}],
- "out": {"word": "meal", "edge": "start", "offset": -0.15}}
-```
+## Time references (`in`, `out`, `at`)
 
-A numbered index (i. ii. iii. in coral italic). Each item types itself out behind a coral caret, with typewriter keys, as he says it.
+All times are on the **output** timeline (`plan.json` lists every word with its output time).
 
-- `title` (optional): spaced caps with a hairline.
-- `cols`: 1 or 2. The default is 2 when there are 4 or more items.
-- Up to 3 rows fit. In 2 columns, keep items under ~16 characters.
+| form | meaning |
+|---|---|
+| `"how you live"` | The start of that spoken phrase (first occurrence), minus 0.06 s for `in`. |
+| `{"word": "what's happening", "occ": 1}` | The 2nd occurrence (0-based). |
+| `{"word": "begins", "offset": -0.4}` | Offset in seconds; replaces the default −0.06. |
+| `{"word": "jargon", "edge": "end"}` | Measured from the end of the word instead. |
+| `{"t": 0.05}` or `3.2` | Absolute seconds. |
+| `{"shot": 3, "offset": 0.2}` | From the start of a source shot. |
+| `"end"` | Speech end. |
+| `{"min": [...]}`, `{"max": [...]}` | Earliest or latest of several. |
 
-### ticker (front)
+Words are matched case- and punctuation-insensitively. Numbers appear as Whisper wrote them ("3", not "three").
+The first block should come in at `{"t": 0.05}`, so the reel never opens bare.
 
-```json
-{"type": "ticker", "items": [{"text": "Meal timings", "in": "meal"}, {"text": "Fiber", "in": "fiber"}],
- "out": {"word": "system", "edge": "start"}}
-```
+## Face guard (automatic, never off)
 
-Big serif words on a conveyor. Each new item slides in at the right, filled coral. Earlier items turn into outlines and drift off to the left. Use it for fast lists (3–6 items said quickly).
-
-### strike (front)
-
-```json
-{"type": "strike", "text": "Complicated medical jargon", "in": "complicated", "at": "jargon", "out": "just"}
-```
-
-An italic phrase that gets scribbled out with a coral pen stroke at `at` (with a pen-scratch sound), then dims.
-
-### quote (front)
-
-```json
-{"type": "quote", "text": "Improve your lifestyle, improve your gut.", "in": "sometimes", "out": "end"}
-```
-
-A pull quote: a hanging coral “ and italic lines that wipe on. Use it for the takeaway near the end, in 3 lines or fewer.
-
-### stat (front)
-
-```json
-{"type": "stat", "value": 70, "suffix": "%", "label": "of your immune cells live in the gut", "in": "seventy", "out": "gut"}
-```
-
-A big coral number that counts up, with an italic label beside it (3 short lines at most). `prefix`, `suffix` and `decimals` are optional.
-
-### label (front)
-
-```json
-{"type": "label", "text": "Daily Habits — the series", "in": {"t": 0.15}, "out": {"word": "eat", "edge": "end"}}
-```
-
-Small coral spaced caps that type on, with a hairline. Good during the opening masthead.
-
-### image (front)
-
-```json
-{"type": "image", "path": "/abs/apple.png", "align": "right", "rotate": -3, "in": "fiber", "out": "sugar"}
-```
-
-The user's picture as a small tilted print with a cream border. Use `border: false` for a cut-out PNG.
-
-## What is automatic (not in the spec)
-
-- **Captions:** every spoken word after `skip`, grouped into 1–2 line editorial blocks in the left column with a coral rule. Upcoming words wait as 30% ghosts and light up as he says them.
-- **Transitions and ending:** whip transitions (with a whoosh) at shot changes, and the snapshot ending (shutter, photo print, end card).
-- **Face guard:** face tracking, the keep-out layout, the hard erase and the per-frame check.
-
-## Checklist before rendering
-
-1. Run `gfx.py --dry`. There must be no `spec error`, and every `WARNING` must be fixed or knowingly accepted.
-2. Re-run `base.py --spec` whenever mastheads were added or moved.
-3. Run `--preview` at one moment inside every element and at 2–3 points in the ending. *Look* at `previews.jpg`.
-4. Do the full render. The log must end with `FACE GUARD PASSED`, and then `facecheck.py` must say `FACE CHECK PASSED`.
+You don't place anything by coordinates, so you can't put text on his face. When he leans down and his keep-out
+zone reaches a block, `gfx.py` moves the block down (as far as the Reels safe area allows) and erases any
+remainder inside the keep-out zone. `--dry` lists each move as LAYOUT. If a block keeps getting cut, use fewer
+lines or a different moment.

@@ -7,7 +7,7 @@ Writes into WORKDIR:
   src.mp4           video normalised to 30 fps CFR, 9:16, SDR (no audio)
   audio16k.wav      mono 16 kHz speech track          db10ms.npy   loudness envelope (dB per 10 ms)
   transcript.json   Whisper output                     words.json   word timings [{text,s,e}] (wav2vec2-aligned for English)
-  faces.json        face detections [[t,cx,cy,w],...]  analysis.json  summary (scenes, end card, series match)
+  faces.json        face detections [[t,cx,cy,w],...]  analysis.json  summary (scenes, end card)
   endcard_detected.png  if the source already ends on a static end card
 Prints the numbered transcript to use when writing spec.json.
 """
@@ -279,14 +279,7 @@ def main():
 
     print('[6/6] end card', flush=True)
     ec = detect_endcard(nv['src'], work, cuts, nv['nframes'], words)
-    match = None
-    if ec:
-        sys.path.insert(0, str(HERE))
-        import series
-        res = series.match_image(a.skill_dir, ec['image'])
-        if res:
-            d, s = res[0]
-            match = dict(slug=s['slug'], name=s['name'], dist=round(d, 1), same=d < 6)
+    match = None   # his series end with a call to action, not an image: a static card in the source is dropped
 
     an = dict(source=str(Path(a.source).resolve()), src=nv['src'], fps=FPS, sw=nv['sw'], sh=nv['sh'],
               nframes=nv['nframes'], duration=round(nv['nframes'] / FPS, 3), language=lang, scenes=cuts,
@@ -298,10 +291,8 @@ def main():
     print(f"duration {an['duration']}s  language {lang}  shots start at (s): "
           + ', '.join(['0.00'] + [f'{c / FPS:.2f}' for c in cuts]))
     if ec:
-        print(f"end card in source: {ec['start'] / FPS:.2f}-{ec['end'] / FPS:.2f}s (static, no speech) -> {ec['image']}")
-        if match:
-            print(f"  closest registered series: {match['name']} (distance {match['dist']}) -> "
-                  f"{'SAME end card' if match['same'] else 'NOT a registered end card'}")
+        print(f"static end card in source: {ec['start'] / FPS:.2f}-{ec['end'] / FPS:.2f}s (no speech) -> dropped "
+              f"in the edit; the series call to action closes the reel instead ({ec['image']})")
     else:
         print('no end card detected in source')
     print('\nwords  (index  shot  start-end  text)   -- refer to words in spec.json by text (+occ for repeats)')

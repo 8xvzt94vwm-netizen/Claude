@@ -1,43 +1,19 @@
 {
-  "title": "Daily Habits - series intro: your gut reacts to how you live",
-  "_flags": {"plan": "--series daily-habits --burned-in 0.585"},
-  "captions": {
-    "skip": 1,
-    "emphasis": ["live", "sleep", "stress", "movement", "hydration", "daily habits", "body", "change",
-                 "gut health", "lifestyle"]
-  },
-  "elements": [
-    {"type": "masthead", "text": "What?", "in": {"t": 0.0}, "out": {"word": "react", "edge": "start"}},
-    {"type": "label", "text": "Daily Habits — the series", "in": {"t": 0.15}, "out": {"word": "eat", "edge": "end"}},
-
-    {"type": "index", "title": "How you live", "items": [
-        {"text": "Sleep", "in": "sleep"}, {"text": "Stress", "in": "stress"},
-        {"text": "Movement", "in": "movement"}, {"text": "Hydration", "in": "hydration"}],
-     "out": {"word": "meal", "edge": "start", "offset": -0.15}},
-
-    {"type": "ticker", "items": [
-        {"text": "Meal timings", "in": "meal"}, {"text": "Fiber", "in": "fiber"},
-        {"text": "Sugar", "in": "sugar"}, {"text": "Bowel habits", "in": "bowel"}],
-     "out": {"word": "system", "edge": "start"}},
-
-    {"type": "masthead", "text": "Habits", "in": {"word": "break", "offset": -0.1}, "out": {"t": 19.85}},
-
-    {"type": "strike", "text": "Complicated medical jargon", "in": "complicated", "at": "jargon",
-     "out": {"word": "just", "occ": 1, "edge": "start", "offset": -0.15}},
-
-    {"type": "index", "title": "Every episode", "cols": 1, "items": [
-        {"text": "What’s happening", "in": {"word": "what’s", "occ": 1}},
-        {"text": "Why it happens", "in": {"word": "why", "occ": 1}},
-        {"text": "How to change it", "in": {"word": "how", "occ": 1}}],
-     "out": {"word": "because", "edge": "start", "offset": -0.1}},
-
-    {"type": "masthead", "text": "Body", "in": {"word": "inside", "occ": 1, "offset": -0.05},
-     "out": {"word": "body", "edge": "end", "offset": 0.3}},
-
-    {"type": "quote", "text": "Improve your lifestyle, improve your gut.",
-     "in": {"word": "sometimes", "offset": -0.1}, "out": "end"},
-
-    {"type": "masthead", "text": "lifestyle.", "style": "italic", "color": "coral",
-     "in": {"word": "improving", "occ": 1, "offset": -0.1}, "out": "end"}
+  "series": "daily-habits",
+  "fixes": {},
+  "blocks": [
+    {"in": {"t": 0.05}, "lead": "Your gut reacts to", "lines": ["more than", "what you eat."], "swash": true},
+    {"in": "how you live", "lines": ["How you live", "matters too."], "arcs": true},
+    {"in": "your sleep", "caption": ["Sleep. Stress.", "Movement. Hydration."], "illus": [{"name": "moon", "at": "sleep"}, {"name": "spiral", "at": "stress"}, {"name": "running-shoe", "at": "movement"}, {"name": "water-drop", "at": "hydration"}]},
+    {"in": "your meal", "caption": ["Your meal timings."], "illus": [{"name": "alarm-clock", "at": "meal"}, {"name": "plate", "at": "timings"}]},
+    {"in": "fiber", "caption": ["Fibre. Sugar.", "Even your bowel habits."], "illus": [{"name": "salad", "size": 360}]},
+    {"in": "can influence", "caption": ["All affect your", "digestive system."], "illus": [{"name": "stomach", "size": 230, "id": "stomach"}]},
+    {"in": "that's why", "lines": ["That's why,", "in this series..."]},
+    {"in": "break down", "lines": ["Your daily habits,", "broken down."]},
+    {"in": "no complicated", "lines": ["No complicated", "medical jargon."], "strike": {"line": 2, "at": "jargon"}},
+    {"in": {"word": "what's happening", "occ": 1}, "caption": ["What's happening", "inside your body."], "illus": [{"name": "stomach", "id": "stomach"}]},
+    {"in": "why is it", "side": ["Why it happens.", "What you can", "change."], "illus": [{"name": "stomach", "id": "stomach"}]},
+    {"in": "sometimes", "lines": ["Sometimes,", "better gut health"]},
+    {"in": {"word": "begins", "offset": -0.4}, "lines": ["starts with improving", "your lifestyle."]}
   ]
 }

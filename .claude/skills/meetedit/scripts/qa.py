@@ -3,8 +3,8 @@
 
   qa.py WORKDIR OUT.mp4
 
-Prints duration, resolution, integrated loudness / true peak, and whether the last frame is the
-series end card. Writes WORKDIR/qa_sheet.jpg (a frame every ~1.2 s) to look at.
+Prints duration, resolution, integrated loudness / true peak, and whether the last frame carries the
+series call to action. Writes WORKDIR/qa_sheet.jpg (a frame every ~1.2 s) to look at.
 """
 import json, math, re, subprocess, sys
 import numpy as np
@@ -30,22 +30,17 @@ def main():
     print(f'loudness {I:.1f} LUFS (target -14), true peak {TP:.1f} dBFS (max -1.0)')
     if abs(I + 14) > 1.0 or TP > -1.0: print('  WARNING: loudness off target'); ok = False
 
-    # end card check: compare the last frame with the series image at thumbnail size
-    if plan.get('endcard'):
-        last = subprocess.run(['ffmpeg', '-v', 'error', '-sseof', '-0.1', '-i', OUT, '-frames:v', '1', '-f', 'rawvideo',
-                               '-pix_fmt', 'gray', '-s', '72x128', '-'], capture_output=True).stdout
-        a = np.frombuffer(last[:72 * 128], np.uint8).astype(np.float32).reshape(128, 72)
-        # the card is shown with a slow push-in: crop the PNG exactly like base.py does on the last frame
-        c = plan['clips'][-1]; SW, SH = plan['sw'], plan['sh']
-        png = Image.open(plan['endcard']['path']).convert('L').resize((SW, SH), Image.LANCZOS)
-        z = c['zoom'] * (1 + c['push']); cw, ch = SW / z, SH / z
-        x0 = min(max(c['fx'] - 0.5 * cw, 0), SW - cw); y0 = min(max(c['fy'] - 0.45 * ch, 0), SH - ch)
-        b = np.asarray(png.resize((72, 128), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch)), np.float32)
-        d = float(np.abs(a - b).mean())
-        same = d < 8
-        print(f"end card: last frame vs {plan['endcard']['name']} image distance {d:.1f} -> "
-              f"{'MATCHES' if same else 'DOES NOT MATCH'}")
-        ok &= same
+    # ending check: the series call to action is on the last frame (bright cream + coral type in the lower band)
+    if plan.get('cta'):
+        last = subprocess.run(['ffmpeg', '-v', 'error', '-sseof', '-0.15', '-i', OUT, '-frames:v', '1', '-f',
+                               'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+        a = np.frombuffer(last[:1080 * 1920 * 3], np.uint8).reshape(1920, 1080, 3).astype(int)[1200:1500]
+        R, G, B = a[..., 0], a[..., 1], a[..., 2]
+        cream = ((R > 225) & (G > 215) & (B > 190)).sum(); coral = ((R > 200) & (R - G > 70) & (G - B > 15)).sum()
+        has = cream > 2000 and coral > 2000
+        print(f"ending: '{' / '.join(t for t, _ in plan['cta']['lines'])}' on the last frame -> "
+              f"{'PRESENT' if has else 'NOT FOUND'}")
+        ok &= has
 
     # contact sheet
     n = max(12, min(36, int(dur / 1.2)))

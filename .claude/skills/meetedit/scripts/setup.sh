@@ -23,4 +23,13 @@ torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H.get_model()
 deeplabv3_mobilenet_v3_large(weights=DeepLabV3_MobileNet_V3_Large_Weights.COCO_WITH_VOC_LABELS_V1)
 print('models ready')
 EOF
+# Every 3D illustration (emoji), beyond the ~90 bundled in assets/illus: Microsoft Fluent Emoji 3D (MIT) from npm
+CACHE="${MEETEDIT_CACHE:-$HOME/.cache/meetedit}/fluent-emoji-3d"
+if [ ! -d "$CACHE/package/assets" ] && command -v npm >/dev/null; then
+  mkdir -p "$CACHE" && TMP=$(mktemp -d)
+  (cd "$TMP" && npm pack --silent @lobehub/fluent-emoji-3d@1.1.0 >/dev/null 2>&1 \
+    && tar -xzf lobehub-fluent-emoji-3d-1.1.0.tgz -C "$CACHE" && echo "3D emoji set ready in $CACHE") \
+    || echo "NOTE: could not fetch the full 3D emoji set; the bundled illustrations still work"
+  rm -rf "$TMP"
+fi
 echo "setup ok"

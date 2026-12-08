@@ -3,7 +3,7 @@
 
   facecheck.py WORKDIR OUT.mp4
 
-For every frame before the end card, Meet's face is detected afresh (OpenCV Haar, not the track gfx.py used) in
+For every frame of the reel, Meet's face is detected afresh (OpenCV Haar, not the track gfx.py used) in
 base.mp4 - the footage before any graphics - and the same box is compared with OUT.mp4. Inside the face box the
 two must match up to compression noise. A frame fails if more than 0.5% of the face pixels differ by more than
 40 levels. Writes WORKDIR/facecheck.jpg (the worst frames, face box outlined) and exits 1 on any failure.
@@ -31,7 +31,7 @@ def frames(path):
 def main():
     WORK, OUT = sys.argv[1], sys.argv[2]
     plan = json.load(open(f'{WORK}/plan.json'))
-    KS = plan['speech_end_frame'] if plan.get('endcard') else plan['total_frames']
+    KS = plan['total_frames']
     casc = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
     checked = skipped = 0
     fails, worst = [], []
@@ -68,7 +68,7 @@ def main():
         if frac > 0.005: fails.append((k, frac))
     fps = plan['fps']
     print(f'face check: {checked} frames compared inside a freshly detected face box, {skipped} skipped '
-          f'(no face found, e.g. mid-whip)')
+          f'(no face found, e.g. head turned away)')
     worst.sort(reverse=True)
     print('largest differences: ' + ', '.join(f'{k / fps:.2f}s {f * 100:.2f}%' for f, k, _ in worst[:5]))
     # contact sheet of the 6 worst frames (full-resolution crops around the face)

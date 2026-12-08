@@ -1,111 +1,107 @@
-# Dr Meet Desai house style: "Editorial Depth"
+# Meet's house style (measured from his own reels)
 
-The fonts and palette come from Meet's own edit ("Dr_Meet_Gut_Health_Daily_Habits_Baskerville_v6"). The
-look is a printed magazine laid over cinema footage. It is deliberately the opposite of /shreejaedit's soft,
-bubbly card style:
+Every number here was measured frame by frame from his "Daily Habits" reel
+(`Dr_Meet_Gut_Health_Daily_Habits_Baskerville_v6`). The goal is that a new episode is indistinguishable from
+his own edits. Don't "improve" the look per episode. If he wants a change, it applies to every episode: edit
+`scripts/gfx.py` and this file together.
 
-- no cards, pills, chips, bubbles, emoji or pop-ins
-- type sits straight on the picture or on the page
-- titles stand *behind* the subject
+## Picture
 
-Everything is implemented in `scripts/base.py` (picture) and `scripts/gfx.py` (graphics). Read this before designing a new element type.
+- **Natural footage.** Only a light clean-up (contrast and saturation +3%). No film grade, grain, vignette or
+  colour cast.
+- **Static frames and hard cuts.** Nothing moves inside a clip: no push-ins, drifts or whip pans.
+- **Jump cuts.** A shot opens as filmed (1.0x). The jump cuts inside it alternate a gentle 1.12x punch-in centred
+  on his face and the 1.0x frame.
+- **Rhythm.** Pauses are trimmed to 0.22 s after a sentence, 0.14 s after a comma, and 0.10 s elsewhere.
 
-## The one rule: Meet's face is never covered
+## Palette and type
 
-The rule is enforced by the code, not left to taste:
-
-1. **Track.** `common.face_track` maps the face detections through each frame's crop (`framing.json`), giving his face position on every output frame.
-2. **Keep out.** The keep-out zone is `cx ± 0.8w`, from `cy − 1.0w` (above the hair) to `cy + 0.8w` (chin and neck). It is the union over ±0.25 s, and full width during whips.
-3. **Lay out.** `band()` places every front element below the keep-out zone. If an element doesn't fit, the render stops with a spec error rather than overlapping.
-4. **Erase.**
-   - **Front layer:** after drawing, its alpha is multiplied by zero inside the keep-out rectangle, feathered 28 px outward.
-   - **Depth layer:** it is cut by the person matte and by a face ellipse (0.68w × 0.80w) that contains the whole face box. That ellipse protects the face even if segmentation fails.
-5. **Prove.** gfx.py counts frames with any graphic pixel in the face box (`FACE GUARD`). `facecheck.py` re-detects the face in the clean footage and compares the final video pixel by pixel (`FACE CHECK`).
-
-Never weaken any of these. A new element type must draw only into the front or depth canvas, so it is erased like everything else.
-
-## Palette
-
-| Name | RGB | Hex | Use |
-|---|---|---|---|
-| CREAM | 250, 243, 232 | #FAF3E8 | text, masthead letters, photo-print border, hairlines (alpha 60–90) |
-| CORAL | 219, 142, 94 | #DB8E5E | accent: emphasis words, numerals, caret, rules, strike pen, the newest ticker item, italic mastheads |
-| INK | 17, 15, 14 | #110F0E | the page (warm near-black, with fine grain) |
-| shadow | 0, 0, 0 | | soft text shadows at alpha 0.38–0.5 |
-
-The series end cards keep the slate (#0F1C20) of Meet's original design. Only the cards use it.
-
-## Type (Libre Baskerville, OFL)
-
-| Use | Face | Size |
+| Token | Value | Use |
 |---|---|---|
-| Masthead | Bold caps, tracking +3.5%, or Bold Italic | auto, up to ~430 px |
-| Captions | Bold 70; emphasis Bold Italic 76 coral | 1–2 lines, left column, line height 90 |
-| Index | Italic 44 coral numerals (i. ii.) + Bold 52 | spaced-caps title Bold 26 coral |
-| Ticker | Bold 104: coral fill for the newest item, cream 2 px outline for older ones | |
-| Strike | Italic 66 | coral pen line 7 px |
-| Quote | Bold Italic 56 + Bold 190 coral “ | |
-| Stat | Bold 150 coral + Italic 40 label | |
-| Label, brand | Bold 26–28 / 23, spaced caps | |
+| cream | `#FCF3E0` (252,243,224) | first headline line, lead line, small captions, strike line |
+| coral | `#F48A5E` (244,138,94) | second headline line (the payoff), side-layout follow-up lines |
+| coral stroke | (242,152,114) | swash and arcs (thin strokes read a touch lighter) |
+| slate | `#29363A` (41,54,58) | the bottom gradient |
+| tag cream / dash | (246,234,219) / (214,136,96) | the name tag |
 
-## Layout (1080 × 1920)
+- **Font:** Libre Baskerville Bold for everything, tracked +5% (0.05 em).
+- **Shadow:** every piece of type has a soft drop shadow (offset 2,4 px; blur 5; 62% of a near-black teal).
+- **Case:** sentence case. A phrase ends with a full stop, a comma or "...". Never ALL CAPS, never italics.
 
-- **Column:**
-  - Captions and front graphics share the left edge `COL_X = 112`; the coral column rule sits at x = 82.
-  - The right edge is `RIGHT_X = 935`, clear of the Reels buttons.
-  - Nothing goes above y = 96 (`TOP_SAFE`).
-- **Captions:** the last baseline is at y = 1548.
-- **Front band:** y = 1125–1368, starting at least 34 px below the face keep-out zone.
-- **Depth zone:** above and around his head. A masthead's baseline sits so that his hair overlaps about 30% of the letter height (20% for italics).
-- **Page:**
-  - **solid** (burned-in source): fades in over 170 px and is opaque from `lower × 1920 − 16`.
-  - **soft** (raw footage): a gradient from y = 1080 to 1440, reaching 84% at most.
+## Layout (1080x1920)
 
-## Picture (base.py)
+- **Name tag (always on):** a coral dash at x 62–99, y 181, then "Dr Meet Desai" in 30 px tracked Baskerville at
+  x 116 with its baseline at y 196.
+- **Gradient (always on):** slate, fully clear above y 1030 and solid from y 1580 down (smoothstep between). The
+  desk stays visible behind the captions; the bottom is solid for the Reels UI. It is not drawn again when the
+  source is one of his edits, which already carries it.
+- **Headline block** (the default, one idea per block):
 
-- **Grade:** warm mid-tones, slightly cool shadows, contrast 1.06. A light sharpen, then grain (σ ≈ 3.4, 2 px), then a soft vignette (corners −24%).
-- **Framing:** jump cuts alternate 1.06x and 1.18x, each with a 2.5% push and a sideways drift whose direction alternates. Clips under a masthead are framed at 1.0x for headroom.
-- **Shot changes:** a horizontal whip, 4 frames out and 5 frames in, with a 0.55-width slide, motion blur and a whoosh.
-- **Static overlays:** when the source has burned-in overlays, static name tags and watermarks are inpainted away.
-- **End card:** shown exactly as designed (no grade or grain), with a slow 3.5% push.
+  | Line | Size | Baseline | Colour |
+  |---|---|---|---|
+  | optional lead line | 44 px | 132 px above line 1 | cream |
+  | line 1 (setup) | auto, ≤ 88 px | y 1312 | cream |
+  | line 2 (payoff) | same as line 1 | y 1426 | coral |
+
+  - Lines are centred. The size is the largest (≤ 88 px) at which the longest line fits 880 px, and both lines
+    share it.
+  - A one-line block sits on y 1369. A three-line block sits on 1255 / 1369 / 1483.
+  - **swash:** a smile-shaped coral stroke (thin at the ends, 4 px in the middle, 31 px sag). Its lowest point is
+    123 px under the last baseline (the ends about 92 px under) and it spans 84% of the widest line. Use it under the hook.
+  - **arcs:** three concentric coral arcs (radii 73/103/133 px, 2.6 px stroke), centred at the end of the last line
+    and 64 px below its baseline. Use it for "too", "also", ripple-effect lines.
+  - **strike:** a 4 px cream line through the x-height of one line, from its first letter to its last letter
+    (trailing punctuation not struck). Use it for "no X" or "not X".
+- **Caption block** (illustration + small caption):
+  - Small cream lines are centred, 54 px for two lines and 58 px for one. Baselines are 1532 / 1609 for two lines,
+    1576 for one.
+  - The 3D illustrations stand on the desk with their bottom at y 1480. They are 320 px tall alone, 280 px for two,
+    and 230–240 px for three or four, in a row centred on the frame with slight overlaps.
+- **Side block** (illustration left, text right):
+  - The illustration sits at the left, 290 px tall, bottom-centre (235, 1450).
+  - The lines (57 px) are centred on x 702, 93 px apart, around y 1359. The first line is cream and the rest are
+    coral, like "Why it happens. / What you can / change.".
+- **CTA (end of every episode):** the series call to action as a headline block (cream "Follow the", coral
+  "<Series> series."), from the end of his last word to the end of the reel (about 1.2–1.4 s).
 
 ## Motion
 
-| Thing | Motion |
-|---|---|
-| Masthead in | Letters rise 50% of their height and tighten from 107% tracking, staggered 45 ms, expo-out 0.6 s, with a low boom |
-| Masthead out | Letters lift 22% and fade, right to left, over 0.3 s |
-| Caption group | Lines slide up 24 px and fade in (60 ms stagger). Each word goes from 30% ghost to full (coral if emphasised) 50 ms before it is spoken. Exit: up 14 px and fade |
-| Column rule | Grows down while captions run; shrinks up in pauses over 0.6 s |
-| Index | The numeral appears first, then the text types at 30 characters a second behind a coral caret (keys sound), then a hairline draws |
-| Ticker | The strip eases left (expo 0.55 s) so the newest item lands right-aligned, filled coral; older items cross-fade to outlines; a slow 16 px/s drift |
-| Strike | Lines rise in; at `at` a wavy coral pen stroke draws across (0.32 s) with a scratch sound, then the text dims to 55% |
-| Quote | The “ drops in 30 px; lines wipe on left to right, staggered 0.16 s |
-| Ending | Shutter sound. The last frame freezes and shrinks to 63% inside a cream print border (expo 0.42 s), tilts −3.5°, holds, then falls off down-left (−14°) with a whoosh, revealing the end card |
+Short and quiet. Nothing bounces except the illustrations' pop.
+
+- **Block in:** each line fades in over 0.17 s while rising 24 px (ease-out), 0.07 s after the line above. The
+  swash draws on left to right in 0.3 s. The arcs draw on in 0.4 s, 0.06 s apart. The strike draws on in 0.22 s,
+  on its word.
+- **Block out:** a 0.10 s fade with a 10 px drop, just before the next block comes in. There is always exactly one
+  block on screen.
+- **Illustrations:** each pops up from the desk on its word: from 62% size to 100% with a slight overshoot over
+  0.45 s, fading in over 0.15 s, anchored at the bottom centre.
+- **Glide:** the same illustration (the same `id`) in back-to-back blocks doesn't pop again. It glides to its new
+  place and size over 0.4 s; for example, the stomach moves from the centre to the left for a side block.
+
+## Illustrations
+
+- His look is matte, clay-like 3D objects sitting on the desk.
+- `assets/illus/stomach.png` is his own illustration, cut out of his reel; it is used as it is.
+- The other ~90 bundled ones (and every emoji after `setup.sh`) are Microsoft Fluent 3D emoji (MIT). They are given
+  his muted, chalky finish (68% saturation, a warm lift) and a soft contact shadow automatically.
+- Use one object per idea. Pick the literal noun he says: moon for sleep, alarm clock for timing, salad for fibre,
+  stomach for digestion.
 
 ## Sound
 
-Every effect is synthesised in gfx.py (no files):
+- His voice only, with no music and no sound effects (his reels have none).
+- Loudness is normalised to -14 LUFS integrated, -1.5 dBTP.
 
-- `boom`: masthead
-- `keys`: typewriter, for index, label and strike text
-- `scratch`: strike
-- `whoosh`: whips and the ending
-- `slide`: ticker items and photos
-- `swell`: quote and depth image
-- `shutter`: ending
-- `tick`: stat
+## Face guard (never optional)
 
-The voice is untouched. The mix is normalised to -14 LUFS / -1.5 dBTP.
+Meet's face is never covered, not even for one frame.
 
-## Designing a new element
-
-Subclass `El` in gfx.py:
-
-- Set `depth = True` only if it belongs behind Meet.
-- Get the vertical position from `band()` for front elements.
-- Draw with `put_text` / `paste`.
-- Register it in `BUILDERS`.
-- Document it in `graphics-spec.md`.
-
-Keep to the palette and typefaces, and use no boxes behind text. It should enter with a rise, type-on or wipe; never a pop or bounce.
+1. `faces.json` (Haar detections, about 10 per second) is mapped through `framing.json` to a face track for every
+   output frame.
+2. The keep-out box is the face box widened 0.8x its width to each side, 1.0x up and 0.8x down, and unioned over
+   ±0.25 s.
+3. A block whose top would reach the keep-out box is moved down, until its bottom reaches y 1760.
+4. After drawing, the whole overlay (tag, gradient, blocks) has its alpha forced to 0 inside the keep-out box,
+   feathered 28 px outward. The name tag fades out while the box reaches it.
+5. The render reports `FACE GUARD PASSED/FAILED`. `facecheck.py` then re-detects his face independently and
+   compares the final video with `base.mp4` inside the face box.

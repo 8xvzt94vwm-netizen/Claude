@@ -3,7 +3,7 @@
 
   repackage.py SKILL_DIR OUT_DIR      -> OUT_DIR/<name>.skill
 
-Used after registering a new series, so the new end card becomes part of the saved skill.
+Used after registering a new series, so the new series becomes part of the saved skill.
 """
 import re, sys, zipfile
 from pathlib import Path

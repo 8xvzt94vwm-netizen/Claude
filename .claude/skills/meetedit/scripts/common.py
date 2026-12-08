@@ -76,21 +76,9 @@ class Timeline:
         raise SpecError(f'bad time reference {ref!r}')
 
 
-DEPTH_TYPES = ('masthead', 'depth_image')
-
-
-def depth_windows(spec, tl):
-    """(t_in, t_out) of every element that sits BEHIND Meet; base.py frames these clips wide for headroom."""
-    out = []
-    for el in spec.get('elements', []):
-        if el.get('type') in DEPTH_TYPES:
-            out.append((tl.T(el.get('in'), 'in'), tl.T(el.get('out', 'end'), 'out')))
-    return out
-
-
 # ---------------------------------------------------------------- face track on the output timeline
 def face_track(plan, framing, faces, scenes, W=1080):
-    """Per output frame: (cx, cy, w, ok) of Meet's face in OUTPUT pixels, or None on end-card frames.
+    """Per output frame: (cx, cy, w, ok, dx) of Meet's face in OUTPUT pixels.
 
     faces.json holds Haar detections [t, cx, cy, w] in source pixels (~10 per second). For each output frame we
     take the detections around its source time (same shot only), interpolate, and map them through that frame's
@@ -115,7 +103,7 @@ def face_track(plan, framing, faces, scenes, W=1080):
         c = next(c for c in cuts if c['out0'] <= k < c['out1'])
         if c.get('endcard'):
             out.append(None); continue
-        ts = (c['src0'] + k - c['out0'] + 0.5) / FPS
+        ts = (c['src0'] + (0 if c.get('freeze') else k - c['out0']) + 0.5) / FPS
         sh = shot_at(ts)
         sel = F[det_shot == sh] if len(F) else F
         ok = True
