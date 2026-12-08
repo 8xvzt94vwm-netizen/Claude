@@ -1,0 +1,202 @@
+{
+ "title": "The Gut x परेशानियां EP 2 - Constipation",
+ "_plan_flags": "plan.py WORK --series the-gut-x",
+ "brand": {
+  "text": "Dr Meet Desai"
+ },
+ "hook": {
+  "words": 7,
+  "display": [
+   "What?",
+   "You",
+   "go",
+   "daily,",
+   "yet",
+   "you’re",
+   "constipated?"
+  ],
+  "lines": [
+   [
+    0
+   ],
+   [
+    1,
+    2,
+    3,
+    4
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "accent_from": 5,
+  "kicker": "Ep 2 · Constipation"
+ },
+ "captions": {
+  "emphasis": [
+   "constipated",
+   "constipation",
+   "hard stools",
+   "straining",
+   "incomplete",
+   "low fiber",
+   "water",
+   "slow bowel movement",
+   "medications",
+   "pelvic floor",
+   "sudden",
+   "blood",
+   "weight loss",
+   "abdominal pain",
+   "medical evaluation",
+   "frequency",
+   "comfortably",
+   "completely"
+  ]
+ },
+ "elements": [
+  {
+   "type": "strike",
+   "text": "Going daily = no constipation",
+   "in": {
+    "word": "I",
+    "offset": -0.05
+   },
+   "at": "that",
+   "out": {
+    "word": "hard",
+    "edge": "start",
+    "offset": -0.12
+   }
+  },
+  {
+   "type": "chips",
+   "items": [
+    {
+     "text": "Hard stools",
+     "emoji": "🪨",
+     "in": "hard"
+    },
+    {
+     "text": "Straining",
+     "emoji": "😣",
+     "in": "straining"
+    },
+    {
+     "text": "Feeling incomplete",
+     "emoji": "🔁",
+     "in": "incomplete"
+    }
+   ],
+   "out": {
+    "word": "constipation",
+    "occ": 0,
+    "offset": 0.35
+   }
+  },
+  {
+   "type": "chips",
+   "items": [
+    {
+     "text": "Low fiber",
+     "emoji": "🥦",
+     "in": "low"
+    },
+    {
+     "text": "Less water",
+     "emoji": "💧",
+     "in": "drinking"
+    },
+    {
+     "text": "Slow bowel",
+     "emoji": "🐢",
+     "in": "slow"
+    },
+    {
+     "text": "Medications",
+     "emoji": "💊",
+     "in": "certain"
+    },
+    {
+     "text": "Pelvic floor",
+     "emoji": "🧘",
+     "in": "pelvic"
+    }
+   ],
+   "out": {
+    "word": "constipation",
+    "occ": 1,
+    "offset": 0.3
+   }
+  },
+  {
+   "type": "list",
+   "title": "See a doctor if",
+   "items": [
+    {
+     "text": "Sudden onset",
+     "in": {
+      "word": "sudden",
+      "occ": 0
+     }
+    },
+    {
+     "text": "Blood in stool",
+     "in": "blood"
+    },
+    {
+     "text": "Sudden weight loss",
+     "in": "weight"
+    },
+    {
+     "text": "Persistent belly pain",
+     "in": "persistent"
+    }
+   ],
+   "out": {
+    "word": "then",
+    "edge": "start",
+    "offset": -0.05
+   },
+   "y": 1150
+  },
+  {
+   "type": "keyword",
+   "text": "Get it checked",
+   "size": 120,
+   "in": {
+    "word": "proper",
+    "offset": -0.08
+   },
+   "out": {
+    "word": "evaluation",
+    "edge": "end",
+    "offset": 0.12
+   }
+  },
+  {
+   "type": "strike",
+   "text": "How often you go",
+   "in": {
+    "word": "because",
+    "offset": 0.05
+   },
+   "at": "only",
+   "out": {
+    "word": "function",
+    "edge": "end",
+    "offset": 0.15
+   }
+  },
+  {
+   "type": "quote",
+   "text": "Comfortable and complete matters more than how often.",
+   "in": {
+    "word": "how",
+    "offset": -0.1
+   },
+   "out": "end"
+  }
+ ]
+}
