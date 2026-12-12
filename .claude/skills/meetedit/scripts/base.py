@@ -86,13 +86,15 @@ def light_luts(plan, faces, burned):
         ls = []
         for u in (0.25, 0.5, 0.75):
             t = (c['src0'] + u * (c['src1'] - c['src0'])) / FPS
-            near = [d for d in faces if abs(d[0] - t) < 0.3 and d[3] > mn]
+            # only boxes on the face this clip is framed on (false boxes on paintings, trophies are skipped)
+            near = [d for d in faces if abs(d[0] - t) < 0.3 and d[3] > mn
+                    and np.hypot(d[1] - c['fx'], d[2] - c['fy']) < 0.35 * d[3]]
             if not near: continue
             l = face_luma(plan['src'], t, min(near, key=lambda d: abs(d[0] - t)), SW, SH)
             if l: ls.append(l)
         if not ls: continue
         L = float(np.median(ls))
-        g = float(np.clip(np.log(FACE_LUMA / 255) / np.log(max(L, 20) / 255), *GAMMA_LIM))   # out = in^(1/g)
+        g = float(np.clip(np.log(max(L, 20) / 255) / np.log(FACE_LUMA / 255), *GAMMA_LIM))   # out = in^(1/g) hits FACE_LUMA
         g = 1 + (g - 1) * 0.8          # most of the way, never all: keep his natural contrast
         if abs(L - FACE_LUMA) < 4: g = 1.0
         report.append(f'{L:.0f}->{255 * (L / 255) ** (1 / g):.0f}')
