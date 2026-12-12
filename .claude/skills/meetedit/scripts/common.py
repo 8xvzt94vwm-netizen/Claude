@@ -4,8 +4,10 @@ import numpy as np
 
 
 def norm_word(s):
-    """How words are matched in spec.json: lowercase, letters/digits/hyphens only ("Doctor," -> "doctor")."""
-    return re.sub(r'[^a-z0-9\-]', '', s.lower().replace('’', "'").replace("'", ''))
+    """How words are matched in spec.json: lowercase, letters/digits/hyphens only ("Doctor," -> "doctor").
+    Devanagari words (Hindi / Marathi transcripts) are kept as written, without the danda."""
+    s = re.sub(r'[^a-z0-9\-\u0900-\u097f]', '', s.lower().replace('’', "'").replace("'", ''))
+    return s.replace('\u0964', '').replace('\u0965', '')
 
 
 def merge_words(ws, t0='t0', t1='t1'):

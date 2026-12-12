@@ -95,6 +95,28 @@ STROKE_IN = 0.22                                   # strike-through drawn left t
 def FONT(size): return ImageFont.truetype(f'{FONTS}/libre-baskerville-700-normal.ttf', max(8, int(size)))
 
 
+# Hindi / Marathi words (e.g. a series name like "रिपोर्टनामा") are set in Noto Serif Devanagari Bold, which matches
+# Baskerville Bold's weight. They are shaped as whole runs (conjuncts, reph, matras) and never letter-spaced, since
+# tracking would break the headline bar; they share the Latin baseline.
+@functools.lru_cache(maxsize=None)
+def DFONT(size):
+    return ImageFont.truetype(f'{FONTS}/noto-serif-devanagari-700-normal.ttf', max(8, int(size)),
+                              layout_engine=ImageFont.Layout.RAQM)
+
+
+def _is_deva(ch): return '\u0900' <= ch <= '\u097f' or '\ua8e0' <= ch <= '\ua8ff' or ch in '\u200c\u200d'
+
+
+def runs(text):
+    """[(is_devanagari, substring), ...]; spaces stay with the Latin runs."""
+    out = []
+    for ch in text:
+        d = _is_deva(ch)
+        if out and out[-1][0] == d: out[-1][1] += ch
+        else: out.append([d, ch])
+    return [tuple(r) for r in out]
+
+
 def cl(x, a=0.0, b=1.0): return max(a, min(b, x))
 def e_out3(x): x = cl(x); return 1 - (1 - x) ** 3
 def e_io(x): x = cl(x); return 0.5 - 0.5 * math.cos(math.pi * x)
@@ -107,8 +129,10 @@ WARN, LAYOUT = [], []
 
 # ================================================================ sprites
 def ink_width(text, size):
-    f = FONT(size)
-    return f.getlength(text) + TRACKING * size * (len(text) - 1)
+    f, tr, x = FONT(size), TRACKING * size, 0.0
+    for deva, r in runs(text):
+        x += (DFONT(size).getlength(r) + tr) if deva else (f.getlength(r) + tr * len(r))
+    return x - tr
 
 
 @functools.lru_cache(maxsize=None)
@@ -118,15 +142,28 @@ def text_sprite(text, size, color):
     S = 2
     f = FONT(size * S)
     asc, desc = f.getmetrics()
+    rs = runs(text)
+    if any(d_ for d_, _ in rs):
+        da, dd = DFONT(size * S).getmetrics()
+        asc, desc = max(asc, da), max(desc, dd)
     tr = TRACKING * size * S
     sw = int(round(OUTLINE(size) * S))
     pad = 24 * S
     tw = ink_width(text, size) * S
     im = Image.new('RGBA', (int(tw) + 2 * pad + size * S // 3, asc + desc + 2 * pad), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    for i, ch in enumerate(text):           # cumulative advance keeps the font's kerning
-        d.text((pad + f.getlength(text[:i]) + tr * i, pad), ch, font=f, fill=color + (255,), stroke_width=sw,
-               stroke_fill=color + (255,))
+    x, by = float(pad), pad + asc            # pen x, baseline y
+    for deva, r in rs:
+        if deva:
+            fd = DFONT(size * S)
+            d.text((x, by), r, font=fd, anchor='ls', fill=color + (255,), stroke_width=sw,
+                   stroke_fill=color + (255,))
+            x += fd.getlength(r) + tr
+            continue
+        for i, ch in enumerate(r):           # cumulative advance keeps the font's kerning
+            d.text((x + f.getlength(r[:i]) + tr * i, by), ch, font=f, anchor='ls', fill=color + (255,),
+                   stroke_width=sw, stroke_fill=color + (255,))
+        x += f.getlength(r) + tr * len(r)
     im = im.resize((im.width // S, im.height // S), Image.LANCZOS)
     a = im.split()[3]
     sh = Image.new('RGBA', im.size, (8, 14, 16, 0))
@@ -637,7 +674,7 @@ def write_srt(path):
         w = dict(w, text=_fixed(w['text']))
         cur.append(w)
         txt = ' '.join(x['text'] for x in cur)
-        if w['text'][-1:] in '.?!' or len(txt) > 32:
+        if w['text'][-1:] in '.?!।' or len(txt) > 32:
             cues.append((cur[0]['t0'], cur[-1]['t1'], txt)); cur = []
     if cur: cues.append((cur[0]['t0'], cur[-1]['t1'], ' '.join(x['text'] for x in cur)))
     open(path, 'w').write('\n'.join(f'{i + 1}\n{ts(a)} --> {ts(b)}\n{x}\n' for i, (a, b, x) in enumerate(cues)))

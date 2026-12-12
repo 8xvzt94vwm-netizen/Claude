@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 2: plan the re-cut (edit decision list) and per-clip framing, in Meet's own style.
 
-  plan.py WORKDIR --series SLUG|none [--skill-dir DIR] [--burned-in 0.52|none]
+  plan.py WORKDIR --series SLUG|none [--skill-dir DIR] [--burned-in 0.52|none] [--zoom 1.18]
 
 - Speech regions come from the loudness envelope; pauses are trimmed to punctuation-aware targets
   (0.22 s after . ? !, 0.14 s after a comma, 0.10 s elsewhere), snapped to frames, split at shot changes.
@@ -10,6 +10,9 @@
 - Ending: the series call to action ("Follow the / Daily Habits series.") plays over the end of his last shot for
   the series' cta_seconds. The footage after his last word is used; if the source stops too early the last frame
   is held. Any static end card already in the source is dropped.
+- --zoom: reframe every clip this much tighter around his face (punch-ins multiply on top). Use it when he sits
+  smaller in the frame than in his reels (face narrower than ~300 px at 1080 wide). base.py crops from the
+  full-resolution original, so up to its extra resolution (1440x2560 -> 1.33) nothing is upscaled.
 - --burned-in: the source is an already-edited export with captions/illustrations burned in from this fraction of
   the height down (and usually a name tag and gradient). base.py paints them out; see scripts/clean.py.
 Writes WORKDIR/plan.json.
@@ -35,6 +38,7 @@ def main():
     ap.add_argument('--series', required=True, help='series slug, or "none" to keep the source ending')
     ap.add_argument('--skill-dir', default=str(HERE.parent))
     ap.add_argument('--burned-in', default='none')
+    ap.add_argument('--zoom', type=float, default=1.0, help='base reframe zoom (1.0 = as filmed)')
     a = ap.parse_args()
     WORK = a.work
 
@@ -95,6 +99,7 @@ def main():
         prev = [w for w in words if w['s'] < t]
         if not prev or not prev[-1]['text']: return ''
         c = prev[-1]['text'][-1]
+        if c in '।॥': c = '.'                   # Hindi / Marathi full stop (danda)
         return c if c in '.,?!' else ''
 
     # ---------- keep ranges: trim every pause to its target length
@@ -168,15 +173,16 @@ def main():
         c['scene_entry'] = new_shot and c['out0'] > 0
         prev_shot = c['shot']
         if c.get('freeze'):
-            c.update(zoom=out[out.index(c) - 1]['zoom'], fx=out[out.index(c) - 1]['fx'],
-                     fy=out[out.index(c) - 1]['fy'])
+            p_ = out[out.index(c) - 1]
+            c.update(zoom=p_['zoom'], fx=p_['fx'], fy=p_['fy'], punch=p_.get('punch', False))
             continue
         dets = [d for d in faces if c['src0'] / FPS <= d[0] < c['src1'] / FPS and d[3] > mn]
         if not dets:
             dets = [d for d in faces if shot_of(int(d[0] * FPS)) == c['shot'] and d[3] > mn]
         c['fx'] = float(np.median([d[1] for d in dets])) if dets else SW / 2
         c['fy'] = float(np.median([d[2] for d in dets])) if dets else SH * 0.30
-        c['zoom'] = PUNCH if alt % 2 == 1 else 1.0
+        c['zoom'] = round(a.zoom * (PUNCH if alt % 2 == 1 else 1.0), 4)
+        c['punch'] = alt % 2 == 1
 
     # ---------- words on the output timeline
     body = [c for c in out if not c.get('freeze')]
@@ -200,7 +206,7 @@ def main():
 
     burned = None if a.burned_in in ('none', '', '0') else dict(band=float(a.burned_in))
     plan = dict(fps=FPS, sw=SW, sh=SH, src=an['src'], source=an['source'], total_frames=total, burned_in=burned,
-                scenes=an['scenes'], speech_end_frame=speech_end, cta=cta, clips=out, words=ow,
+                scenes=an['scenes'], speech_end_frame=speech_end, cta=cta, clips=out, words=ow, zoom=a.zoom,
                 thresholds=dict(on=TH_ON, ext=TH_EXT))
     json.dump(plan, open(f'{WORK}/plan.json', 'w'), indent=1)
 
