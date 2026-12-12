@@ -39,6 +39,9 @@ iCloud's CloudKit API directly with made-up headers.
 | Download is a `.zip` | `python3 -I -m zipfile -e file.zip outdir/`, then pick the video. |
 | `cv2` has no `CascadeClassifier` | `pip install --force-reinstall "opencv-python-headless<5"` |
 | Whisper words drift by ~0.3 s | That's normal for Whisper alone. wav2vec2 alignment fixes it for English. If alignment failed (the log says so), check that torchaudio is installed. |
+| He looks small in the frame, lots of empty desk | Re-run `plan.py ... --zoom 1.15` (about 340 ÷ his face width in px), then `base.py`. |
+| Hindi text shows as boxes or broken letters | Pillow needs libraqm for Devanagari shaping: `python3 -c "from PIL import features; print(features.check('raqm'))"` must print True (`pip install --upgrade pillow` brings it). |
+| `word 'x' not found` with a Hindi transcript | Use the Devanagari word exactly as `analyze.py` printed it, or a `{"t": seconds}` reference. |
 | Odd words in the SRT | Add `"fixes": {"misheard": "correct"}` to the spec. On-screen text is what you write in the blocks. |
 | `illustration {...} not found` | Use a bundled name (`references/graphics-spec.md` lists them), or run `setup.sh` so any `emoji` resolves from the full 3D set. |
 | `block N "..." is on screen only 0.4s` | Two `in` times are too close: merge the blocks or move one. |

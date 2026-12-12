@@ -39,7 +39,7 @@ node $SK/scripts/fetch_icloud.js "<share.icloud.com/photos link>" $WORK/dl      
 node $SK/scripts/fetch_icloud_drive.js "<icloud.com/iclouddrive link>" $WORK/dl   # iCloud Drive links
 python3 $SK/scripts/series.py match "<what the user said>" --skill-dir $SK   # -> series slug, or NONE
 python3 $SK/scripts/analyze.py <video> $WORK --skill-dir $SK
-python3 $SK/scripts/plan.py $WORK --series <slug> --skill-dir $SK [--burned-in 0.52]
+python3 $SK/scripts/plan.py $WORK --series <slug> --skill-dir $SK [--zoom 1.18] [--burned-in 0.52]
 python3 $SK/scripts/base.py $WORK
 # write $WORK/spec.json (words + output times are in $WORK/plan.json)
 python3 $SK/scripts/gfx.py $WORK $WORK/spec.json $OUT --dry
@@ -99,6 +99,18 @@ name tag burned in:
 punch-ins, extends the last shot for the CTA, and writes `plan.json`, which holds every word with its **output**
 time. Read both before writing the spec.
 
+- **Reframing:** in his reels his face is about 340 px wide with its centre a third of the way down. If he sits
+  smaller in the new footage (`faces.json` widths under ~300 px), pass `plan.py --zoom` (about 340 ÷ his face
+  width, typically 1.1–1.2). `base.py` crops from the full-resolution original, so a 1440×2560 source zooms up to
+  1.33× without softening.
+- **Lighting:** `base.py` measures his face in every clip and brings it gently towards his reels' brightness
+  (log line `light: ...`). Nothing to set. Big problems (a blown-out window, mixed colour light) can't be fixed
+  here, so mention them to the user.
+- **Hindi / Hinglish speech:** Whisper transcribes Hindi in Devanagari. Spec time references can use those
+  words as written (`"in": "रिपोर्ट"`), or `{"t": seconds}` from `plan.json`. The on-screen blocks stay in his
+  English written voice (as in his reels), and Hindi words such as a series name render in Noto Serif Devanagari
+  Bold, matched to the Baskerville.
+
 ### 4. spec.json
 
 Read `references/graphics-spec.md` and copy the shape of `examples/daily-habits-ep1-spec.json`, which is his intro
@@ -153,7 +165,9 @@ the same.
    python3 $SK/scripts/series.py register --skill-dir $SK --name "Gut Myths" --aliases "gut myths,myth series" \
        --cta "Follow the|Gut Myths series." --cta-seconds 1.2
    ```
-   `|` splits the lines. The first is cream and the rest are coral, as in his ending.
+   `|` splits the lines. The first is cream and the rest are coral, as in his ending. For a name that is not in
+   Latin letters, also pass `--slug` (e.g. `--slug the-gut-reportnama`). A long name reads better on three lines:
+   `"Follow the|THE GUT x रिपोर्टनामा|series."`.
 2. **Persist it.** In the repo, commit and push. Otherwise run `repackage.py SKILL_DIR OUT_DIR` and send the `.skill`
    file for the user to save again.
 
@@ -167,7 +181,7 @@ Never edit a registered series' line casually. Identical endings across a series
 | which illustrations, when they pop, ids | gradient, positions, sizes, line spacing, name tag |
 | swash / arcs / strike placement | the motion (fade-up, pop, glide, draw-on), one block at a time |
 | series (and so the CTA line) | hard cuts, punch-in rhythm, natural colour, voice-only -14 LUFS |
-| `--burned-in` | the face guard (never optional) |
+| `--burned-in`, `--zoom` (reframe) | the face guard (never optional) |
 
 If the user wants a style change, confirm it should apply to all future episodes. Then edit `gfx.py` and
 `references/style-guide.md`, and persist as in "Adding a series" step 2.
@@ -184,7 +198,7 @@ If the user wants a style change, confirm it should apply to all future episodes
   - `facecheck.py`: the independent face check.
   - `fetch_icloud.js`, `fetch_icloud_drive.js`, `setup.sh`, `repackage.py`.
 - `assets/`:
-  - `fonts/`: Libre Baskerville (OFL).
+  - `fonts/`: Libre Baskerville and Noto Serif Devanagari Bold, for Hindi words (both OFL).
   - `illus/`: his stomach drawing, plus 87 Fluent 3D illustrations (MIT; see `LICENSES.txt`).
   - `series/<slug>/series.json`: the name, aliases and CTA line.
 - `references/`:

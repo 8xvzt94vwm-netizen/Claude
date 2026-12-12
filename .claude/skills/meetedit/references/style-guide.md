@@ -10,6 +10,9 @@ his own edits. Don't "improve" the look per episode. If he wants a change, it ap
 - **Natural footage.** Only a light clean-up (contrast and saturation +3%). No film grade, grain, vignette or
   colour cast.
 - **Static frames and hard cuts.** Nothing moves inside a clip: no push-ins, drifts or whip pans.
+- **Framing:** his face is centred, about 340 px wide, its centre a third of the way down (y ≈ 630). Footage where
+  he sits smaller is reframed (`plan.py --zoom`). His face is lit to about luma 108; clips that are darker or
+  brighter are eased towards it with a midtone curve.
 - **Jump cuts.** A shot opens as filmed (1.0x). The jump cuts inside it alternate a gentle 1.12x punch-in centred
   on his face and the 1.0x frame.
 - **Rhythm.** Pauses are trimmed to 0.22 s after a sentence, 0.14 s after a comma, and 0.10 s elsewhere.
@@ -24,7 +27,8 @@ his own edits. Don't "improve" the look per episode. If he wants a change, it ap
 | slate | `#29363A` (41,54,58) | the bottom gradient |
 | tag cream / dash | (246,234,219) / (214,136,96) | the name tag |
 
-- **Font:** Libre Baskerville Bold for everything, tracked +5% (0.05 em).
+- **Font:** Libre Baskerville Bold for everything, tracked +5% (0.05 em). Hindi words (e.g. "रिपोर्टनामा") are set
+  in Noto Serif Devanagari Bold on the same baseline, untracked so the headline bar stays joined.
 - **Shadow:** every piece of type has a soft drop shadow (offset 2,4 px; blur 5; 62% of a near-black teal).
 - **Case:** sentence case. A phrase ends with a full stop, a comma or "...". Never ALL CAPS, never italics.
 

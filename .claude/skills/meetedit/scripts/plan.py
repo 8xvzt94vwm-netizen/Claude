@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 2: plan the re-cut (edit decision list) and per-clip framing, in Meet's own style.
 
-  plan.py WORKDIR --series SLUG|none [--skill-dir DIR] [--burned-in 0.52|none] [--zoom 1.18]
+  plan.py WORKDIR --series SLUG|none [--skill-dir DIR] [--burned-in 0.52|none] [--zoom 1.18] [--trim-start S]
 
 - Speech regions come from the loudness envelope; pauses are trimmed to punctuation-aware targets
   (0.22 s after . ? !, 0.14 s after a comma, 0.10 s elsewhere), snapped to frames, split at shot changes.
@@ -13,6 +13,7 @@
 - --zoom: reframe every clip this much tighter around his face (punch-ins multiply on top). Use it when he sits
   smaller in the frame than in his reels (face narrower than ~300 px at 1080 wide). base.py crops from the
   full-resolution original, so up to its extra resolution (1440x2560 -> 1.33) nothing is upscaled.
+- --trim-start: skip a sigh, a noise or set-up chatter before the real first line (source seconds).
 - --burned-in: the source is an already-edited export with captions/illustrations burned in from this fraction of
   the height down (and usually a name tag and gradient). base.py paints them out; see scripts/clean.py.
 Writes WORKDIR/plan.json.
@@ -39,6 +40,7 @@ def main():
     ap.add_argument('--skill-dir', default=str(HERE.parent))
     ap.add_argument('--burned-in', default='none')
     ap.add_argument('--zoom', type=float, default=1.0, help='base reframe zoom (1.0 = as filmed)')
+    ap.add_argument('--trim-start', type=float, default=0.0, help='ignore everything before this source second')
     a = ap.parse_args()
     WORK = a.work
 
@@ -82,6 +84,9 @@ def main():
         k = 0
         while r[1] < n and db[r[1]] > TH_EXT and k < 20: r[1] += 1; k += 1
     regions = [(x / 100, y / 100) for x, y in merged if x / 100 < content_end / FPS - 0.05]
+    if a.trim_start > 0:   # drop sighs / noises / chatter before the real opening line
+        regions = [(max(x, a.trim_start), y) for x, y in regions if y > a.trim_start + 0.05]
+        words = [w for w in words if w['e'] > a.trim_start + 0.05]
     if not regions:
         sys.exit('no speech found')
 
