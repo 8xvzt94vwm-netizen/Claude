@@ -101,7 +101,7 @@ def main():
         return c if c in '.,?!' else ''
 
     # ---------- keep ranges: trim every pause to its target length
-    keep, start = [], 0.0
+    keep, start = [], max(0.0, regions[0][0] - 0.3)   # trim dead air before the first word
     for k in range(len(regions) - 1):
         e, s2 = regions[k][1], regions[k + 1][0]
         p = punct_before(s2 - 0.01)
