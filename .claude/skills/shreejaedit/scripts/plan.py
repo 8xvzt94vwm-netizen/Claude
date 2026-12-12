@@ -34,6 +34,8 @@ def main():
     ap.add_argument('--skill-dir', default=str(HERE.parent))
     ap.add_argument('--wide-shots', default='auto')
     ap.add_argument('--wide-entry', default='')
+    ap.add_argument('--open-hook', type=float, default=0.0,
+                    help='seconds of a silent visual hook at the start (e.g. a close-up): kept intact and left uncropped')
     a = ap.parse_args()
     WORK = a.work
 
@@ -101,7 +103,7 @@ def main():
         return c if c in '.,?!' else ''
 
     # ---------- keep ranges: trim every pause to its target length
-    keep, start = [], max(0.0, regions[0][0] - 0.3)   # trim dead air before the first word
+    keep, start = [], 0.0
     for k in range(len(regions) - 1):
         e, s2 = regions[k][1], regions[k + 1][0]
         p = punct_before(s2 - 0.01)
@@ -120,7 +122,8 @@ def main():
 
     clips = []
     for fa, fb in kf:
-        pts = [fa] + [c for c in SCENE_CUTS if fa < c < fb] + [fb]
+        hf = int(round(a.open_hook * FPS)) if a.open_hook else 0
+        pts = [fa] + sorted(set([c for c in SCENE_CUTS if fa < c < fb] + ([hf] if fa < hf < fb else []))) + [fb]
         clips += [[x, y] for x, y in zip(pts, pts[1:])]
 
     def word_overlap(x, y):
@@ -170,7 +173,7 @@ def main():
         alt = 0 if new_shot else alt + 1
         c['scene_entry'] = new_shot and c['out0'] > 0
         prev_shot = c['shot']
-        if c.get('endcard') or c['shot'] in wide:
+        if c.get('endcard') or c['shot'] in wide or (a.open_hook and c.get('src0') == 0):
             c.update(zoom=1.0, push=0.035, fx=SW / 2, fy=SH * 0.406)
             continue
         dets = [d for d in faces if c['src0'] / FPS <= d[0] < c['src1'] / FPS and d[3] > mn]
