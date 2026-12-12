@@ -96,6 +96,7 @@ def face_track(plan, framing, faces, scenes, W=1080):
     def shot_at(t):
         return sum(1 for s in scene_cuts if t >= s - 1e-6)
     det_shot = np.array([shot_at(t) for t in F[:, 0]]) if len(F) else np.zeros(0)
+    gw = float(np.median(F[:, 3])) if len(F) else SW * 0.25
     med = {}
     for s in set(det_shot.tolist()):
         b = F[det_shot == s]
@@ -109,6 +110,13 @@ def face_track(plan, framing, faces, scenes, W=1080):
         sh = shot_at(ts)
         sel = F[det_shot == sh] if len(F) else F
         ok = True
+        m = med.get(sh)
+        hint = c.get('face_hint')
+        if hint:                                   # face point given in plan.py --shot-frame: trust it over the detector
+            m = np.array([hint[0], hint[1], hint[2] or gw])
+            if len(sel):                           # only boxes on that face, at about that size
+                sel = sel[(np.hypot(sel[:, 1] - m[0], sel[:, 2] - m[1]) < 0.6 * m[2])
+                          & (sel[:, 3] > 0.6 * m[2]) & (sel[:, 3] < 1.6 * m[2])]
         if len(sel):
             d = np.abs(sel[:, 0] - ts)
             near = d <= 0.16
@@ -116,7 +124,6 @@ def face_track(plan, framing, faces, scenes, W=1080):
                 wts = 1.0 / (d[near] + 0.02)
                 cx, cy, w = (sel[near, 1:] * wts[:, None]).sum(0) / wts.sum()
                 # guard against a stray detection: if it disagrees with the shot median, widen the box
-                m = med[sh]
                 if abs(cx - m[0]) > 0.6 * m[2] or abs(cy - m[1]) > 0.6 * m[2]:
                     ok = False; w = max(w, m[2]) * 1.3
             else:
@@ -124,7 +131,9 @@ def face_track(plan, framing, faces, scenes, W=1080):
                 if d[j] <= 0.5:
                     cx, cy, w = sel[j, 1:]; w *= 1.15
                 else:
-                    cx, cy, w = med[sh]; w *= 1.3; ok = False
+                    cx, cy, w = m; w *= 1.3; ok = False
+        elif m is not None:
+            cx, cy, w = m; w *= 1.3; ok = False
         else:
             cx, cy, w = SW / 2, plan['sh'] * 0.3, SW * 0.4; ok = False
         x0, y0, cw, ch, dx = framing[k][:5]

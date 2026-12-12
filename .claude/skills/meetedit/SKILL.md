@@ -103,6 +103,11 @@ time. Read both before writing the spec.
   smaller in the new footage (`faces.json` widths under ~300 px), pass `plan.py --zoom` (about 340 ÷ his face
   width, typically 1.1–1.2). `base.py` crops from the full-resolution original, so a 1440×2560 source zooms up to
   1.33× without softening.
+- **One awkward shot** (a wide, angled over-the-shoulder opener, a hand over his face, false face boxes on a
+  painting): recompose just that shot with `plan.py --shot-frame SHOT:ZOOM:CX,CY,FW:XPOS`, where CX,CY is his face
+  centre and FW its width in 1080-wide source pixels, read off a frame. Example: `0:1.55:585,800,170:0.42`. The
+  face guard then trusts that point over the detector for that shot. Check that the name tag stays visible.
+  A tilted look is usually perspective (the desk is diagonal), not roll, so a tighter crop fixes it, not a rotation.
 - **Lighting:** `base.py` measures his face in every clip and brings it gently towards his reels' brightness
   (log line `light: ...`). Nothing to set. Big problems (a blown-out window, mixed colour light) can't be fixed
   here, so mention them to the user.

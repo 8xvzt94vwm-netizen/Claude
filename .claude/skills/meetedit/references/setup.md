@@ -40,6 +40,8 @@ iCloud's CloudKit API directly with made-up headers.
 | `cv2` has no `CascadeClassifier` | `pip install --force-reinstall "opencv-python-headless<5"` |
 | Whisper words drift by ~0.3 s | That's normal for Whisper alone. wav2vec2 alignment fixes it for English. If alignment failed (the log says so), check that torchaudio is installed. |
 | He looks small in the frame, lots of empty desk | Re-run `plan.py ... --zoom 1.15` (about 340 ÷ his face width in px), then `base.py`. |
+| One shot is badly framed or the name tag vanishes in it | A false face box (painting, trophy) or a hand over his face. Re-run `plan.py` with `--shot-frame SHOT:ZOOM:CX,CY,FW:XPOS` (his real face from a frame), then `base.py`. |
+| Subtitle cues of one or two words | Fixed: long sentences split into near-equal cues. Re-run `gfx.py --dry` to rewrite the SRT. |
 | Hindi text shows as boxes or broken letters | Pillow needs libraqm for Devanagari shaping: `python3 -c "from PIL import features; print(features.check('raqm'))"` must print True (`pip install --upgrade pillow` brings it). |
 | `word 'x' not found` with a Hindi transcript | Use the Devanagari word exactly as `analyze.py` printed it, or a `{"t": seconds}` reference. |
 | Odd words in the SRT | Add `"fixes": {"misheard": "correct"}` to the spec. On-screen text is what you write in the blocks. |

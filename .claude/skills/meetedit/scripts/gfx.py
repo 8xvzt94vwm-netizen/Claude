@@ -668,16 +668,29 @@ def _fixed(t):
     return t.replace(core, rep, 1) if rep and core else t
 
 
-def write_srt(path):
-    cues, cur = [], []
+def write_srt(path, width=36):
+    """Sentence cues; a long sentence is split into near-equal parts (no orphan one-word cues)."""
+    sents, cur = [], []
     for w in tl.words:
-        w = dict(w, text=_fixed(w['text']))
-        cur.append(w)
-        txt = ' '.join(x['text'] for x in cur)
-        if w['text'][-1:] in '.?!।' or len(txt) > 32:
-            cues.append((cur[0]['t0'], cur[-1]['t1'], txt)); cur = []
-    if cur: cues.append((cur[0]['t0'], cur[-1]['t1'], ' '.join(x['text'] for x in cur)))
-    open(path, 'w').write('\n'.join(f'{i + 1}\n{ts(a)} --> {ts(b)}\n{x}\n' for i, (a, b, x) in enumerate(cues)))
+        cur.append(dict(w, text=_fixed(w['text'])))
+        if cur[-1]['text'][-1:] in '.?!।':
+            sents.append(cur); cur = []
+    if cur: sents.append(cur)
+    cues = []
+    for s_ in sents:
+        total = len(' '.join(x['text'] for x in s_))
+        n = -(-total // width)
+        part, done, k = [], 0, 1
+        for i, w in enumerate(s_):
+            part.append(w); done += len(w['text']) + 1
+            # cut near each 1/n mark, preferring right after a comma
+            near = done >= k * total / n - (6 if w['text'][-1:] in ',;—' else 0)
+            if k < n and near and i < len(s_) - 1:
+                cues.append(part); part, k = [], k + 1
+        cues.append(part)
+    open(path, 'w', encoding='utf-8').write('\n'.join(
+        f"{i + 1}\n{ts(c[0]['t0'])} --> {ts(c[-1]['t1'])}\n{' '.join(x['text'] for x in c)}\n"
+        for i, c in enumerate(cues)))
 
 
 srt_path = ARGS.srt or re.sub(r'\.mp4$', '', ARGS.out) + '-captions.srt'

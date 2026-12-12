@@ -13,9 +13,11 @@
 - --zoom: reframe every clip this much tighter around his face (punch-ins multiply on top). Use it when he sits
   smaller in the frame than in his reels (face narrower than ~300 px at 1080 wide). base.py crops from the
   full-resolution original, so up to its extra resolution (1440x2560 -> 1.33) nothing is upscaled.
-- --shot-frame SHOT:ZOOM[:CX,CY[:XPOS]]: recompose one shot, e.g. a wide over-the-shoulder opening where he is
-  small and the desk runs diagonally: "0:1.55:585,800:0.42" punches in to a medium shot on his face at (585,800)
-  with his face 42% across. Use CX,CY when the face detector is wrong for that shot (hand over his face).
+- --shot-frame SHOT:ZOOM[:CX,CY[,FW][:XPOS]]: recompose one shot, e.g. a wide over-the-shoulder opening where he
+  is small and the desk runs diagonally: "0:1.55:585,800,170:0.42" punches in to a medium shot on his face at
+  (585,800), about 170 px wide, placed 42% across. Use CX,CY(,FW) when the face detector is wrong for that shot
+  (hand over his face, false boxes on a painting): the face guard then keeps only detections on that face and
+  falls back to that point (widened 1.3x) instead of a false box.
 - --trim-start: skip a sigh, a noise or set-up chatter before the real first line (source seconds).
 - --burned-in: the source is an already-edited export with captions/illustrations burned in from this fraction of
   the height down (and usually a name tag and gradient). base.py paints them out; see scripts/clean.py.
@@ -179,7 +181,10 @@ def main():
     for spec_ in a.shot_frame:
         p_ = spec_.split(':')
         d_ = dict(zoom=float(p_[1]))
-        if len(p_) > 2 and p_[2]: d_['fx'], d_['fy'] = (float(v) for v in p_[2].split(','))
+        if len(p_) > 2 and p_[2]:
+            v_ = [float(v) for v in p_[2].split(',')]
+            d_['fx'], d_['fy'] = v_[:2]
+            if len(v_) > 2: d_['fw'] = v_[2]
         if len(p_) > 3 and p_[3]: d_['xpos'] = float(p_[3])
         shot_frame[int(p_[0])] = d_
 
@@ -195,6 +200,7 @@ def main():
             p_ = out[out.index(c) - 1]
             c.update(zoom=p_['zoom'], fx=p_['fx'], fy=p_['fy'], punch=p_.get('punch', False))
             if 'xpos' in p_: c['xpos'] = p_['xpos']
+            if 'face_hint' in p_: c['face_hint'] = p_['face_hint']
             continue
         in_shot = [d for d in faces if shot_of(int(d[0] * FPS)) == c['shot'] and d[3] > mn]
         wmed = float(np.median([d[3] for d in in_shot])) if in_shot else 0
@@ -209,7 +215,9 @@ def main():
         ov = shot_frame.get(c['shot'])
         if ov:
             c['zoom'] = round(ov['zoom'] * (PUNCH if alt % 2 == 1 else 1.0), 4)
-            if 'fx' in ov: c['fx'], c['fy'] = ov['fx'], ov['fy']
+            if 'fx' in ov:
+                c['fx'], c['fy'] = ov['fx'], ov['fy']
+                c['face_hint'] = [ov['fx'], ov['fy'], ov.get('fw')]   # the face guard trusts this point
             if 'xpos' in ov: c['xpos'] = ov['xpos']
 
     # ---------- words on the output timeline
