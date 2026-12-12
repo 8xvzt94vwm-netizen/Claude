@@ -143,7 +143,7 @@ def main():
         c = next(c for c in clips if c['out0'] <= k < c['out1'])
         z = c['zoom']
         cw, ch = SW / z, SH / z
-        x0 = min(max(c['fx'] - 0.5 * cw, 0), SW - cw)
+        x0 = min(max(c['fx'] - c.get('xpos', 0.5) * cw, 0), SW - cw)
         y0 = min(max(c['fy'] - FACE_Y * ch, 0), SH - ch)
         framing.append([round(x0, 3), round(y0, 3), round(cw, 3), round(ch, 3), 0.0])
     json.dump(dict(frames=framing, clips=clips, gradient_baked=baked), open(f'{WORK}/framing.json', 'w'))

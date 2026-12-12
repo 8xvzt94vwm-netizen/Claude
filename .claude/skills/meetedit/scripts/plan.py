@@ -13,6 +13,9 @@
 - --zoom: reframe every clip this much tighter around his face (punch-ins multiply on top). Use it when he sits
   smaller in the frame than in his reels (face narrower than ~300 px at 1080 wide). base.py crops from the
   full-resolution original, so up to its extra resolution (1440x2560 -> 1.33) nothing is upscaled.
+- --shot-frame SHOT:ZOOM[:CX,CY[:XPOS]]: recompose one shot, e.g. a wide over-the-shoulder opening where he is
+  small and the desk runs diagonally: "0:1.55:585,800:0.42" punches in to a medium shot on his face at (585,800)
+  with his face 42% across. Use CX,CY when the face detector is wrong for that shot (hand over his face).
 - --trim-start: skip a sigh, a noise or set-up chatter before the real first line (source seconds).
 - --burned-in: the source is an already-edited export with captions/illustrations burned in from this fraction of
   the height down (and usually a name tag and gradient). base.py paints them out; see scripts/clean.py.
@@ -41,6 +44,9 @@ def main():
     ap.add_argument('--burned-in', default='none')
     ap.add_argument('--zoom', type=float, default=1.0, help='base reframe zoom (1.0 = as filmed)')
     ap.add_argument('--trim-start', type=float, default=0.0, help='ignore everything before this source second')
+    ap.add_argument('--shot-frame', action='append', default=[],
+                    help='SHOT:ZOOM[:CX,CY[:XPOS]] reframe one shot: zoom, his face centre in working-copy px '
+                         '(when detection is wrong, e.g. a hand over his face) and where it sits across (0-1)')
     a = ap.parse_args()
     WORK = a.work
 
@@ -169,6 +175,14 @@ def main():
             t_out += need
     total = out[-1]['out1']
 
+    shot_frame = {}
+    for spec_ in a.shot_frame:
+        p_ = spec_.split(':')
+        d_ = dict(zoom=float(p_[1]))
+        if len(p_) > 2 and p_[2]: d_['fx'], d_['fy'] = (float(v) for v in p_[2].split(','))
+        if len(p_) > 3 and p_[3]: d_['xpos'] = float(p_[3])
+        shot_frame[int(p_[0])] = d_
+
     # ---------- framing: static, 1.0x at the top of each shot, alternate jump cuts punched in on his face
     mn = 95 * SW / 720
     prev_shot, alt = None, 0
@@ -180,14 +194,23 @@ def main():
         if c.get('freeze'):
             p_ = out[out.index(c) - 1]
             c.update(zoom=p_['zoom'], fx=p_['fx'], fy=p_['fy'], punch=p_.get('punch', False))
+            if 'xpos' in p_: c['xpos'] = p_['xpos']
             continue
-        dets = [d for d in faces if c['src0'] / FPS <= d[0] < c['src1'] / FPS and d[3] > mn]
+        in_shot = [d for d in faces if shot_of(int(d[0] * FPS)) == c['shot'] and d[3] > mn]
+        wmed = float(np.median([d[3] for d in in_shot])) if in_shot else 0
+        ok_w = lambda d: 0.6 * wmed <= d[3] <= 1.6 * wmed      # drop false boxes (a painting, a hand)
+        dets = [d for d in in_shot if c['src0'] / FPS <= d[0] < c['src1'] / FPS and ok_w(d)]
         if not dets:
-            dets = [d for d in faces if shot_of(int(d[0] * FPS)) == c['shot'] and d[3] > mn]
+            dets = [d for d in in_shot if ok_w(d)]
         c['fx'] = float(np.median([d[1] for d in dets])) if dets else SW / 2
         c['fy'] = float(np.median([d[2] for d in dets])) if dets else SH * 0.30
         c['zoom'] = round(a.zoom * (PUNCH if alt % 2 == 1 else 1.0), 4)
         c['punch'] = alt % 2 == 1
+        ov = shot_frame.get(c['shot'])
+        if ov:
+            c['zoom'] = round(ov['zoom'] * (PUNCH if alt % 2 == 1 else 1.0), 4)
+            if 'fx' in ov: c['fx'], c['fy'] = ov['fx'], ov['fy']
+            if 'xpos' in ov: c['xpos'] = ov['xpos']
 
     # ---------- words on the output timeline
     body = [c for c in out if not c.get('freeze')]
