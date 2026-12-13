@@ -668,8 +668,12 @@ def _fixed(t):
     return t.replace(core, rep, 1) if rep and core else t
 
 
+AUX = {'है', 'हैं', 'हूँ', 'हूं', 'हो', 'था', 'थे', 'थी', 'थीं', 'ना', 'ना,', 'है।', 'हैं।', 'हूँ।', 'है?', 'हैं?'}
+
+
 def write_srt(path, width=36):
-    """Sentence cues; a long sentence is split into near-equal parts (no orphan one-word cues)."""
+    """Sentence cues; a long sentence is split into near-equal parts at the best word gaps: after a comma if one
+    is near, never leaving a Hindi auxiliary (है, हैं, हूँ ...) to open the next cue, never a one-word cue."""
     sents, cur = [], []
     for w in tl.words:
         cur.append(dict(w, text=_fixed(w['text'])))
@@ -678,19 +682,29 @@ def write_srt(path, width=36):
     if cur: sents.append(cur)
     cues = []
     for s_ in sents:
-        total = len(' '.join(x['text'] for x in s_))
-        n = -(-total // width)
-        part, done, k = [], 0, 1
-        for i, w in enumerate(s_):
-            part.append(w); done += len(w['text']) + 1
-            # cut near each 1/n mark, preferring right after a comma
-            near = done >= k * total / n - (6 if w['text'][-1:] in ',;—' else 0)
-            if k < n and near and i < len(s_) - 1:
-                cues.append(part); part, k = [], k + 1
-        cues.append(part)
-    open(path, 'w', encoding='utf-8').write('\n'.join(
-        f"{i + 1}\n{ts(c[0]['t0'])} --> {ts(c[-1]['t1'])}\n{' '.join(x['text'] for x in c)}\n"
-        for i, c in enumerate(cues)))
+        L = [len(x['text']) + 1 for x in s_]
+        total = sum(L)
+        n = min(-(-total // width), max(1, len(s_) // 2))
+        pos = np.cumsum(L)                       # characters up to and including word i
+        cuts, last = [], -1
+        for k in range(1, n):
+            best = None
+            for i in range(last + 2, len(s_) - 2):   # cut after word i; at least two words on each side
+                sc = abs(pos[i] - k * total / n)
+                if s_[i]['text'][-1:] in ',;—': sc -= 12
+                if s_[i + 1]['text'] in AUX: sc += 40
+                if best is None or sc < best[0]: best = (sc, i)
+            if best is None: break
+            cuts.append(best[1]); last = best[1]
+        a = 0
+        for c in cuts + [len(s_) - 1]:
+            cues.append(s_[a:c + 1]); a = c + 1
+    lines = []
+    for i, c in enumerate(cues):
+        t0, t1 = c[0]['t0'], c[-1]['t1']
+        if i + 1 < len(cues): t1 = min(t1, cues[i + 1][0]['t0'])      # never overlap the next cue
+        lines.append(f"{i + 1}\n{ts(t0)} --> {ts(max(t1, t0 + 0.3))}\n{' '.join(x['text'] for x in c)}\n")
+    open(path, 'w', encoding='utf-8').write('\n'.join(lines))
 
 
 srt_path = ARGS.srt or re.sub(r'\.mp4$', '', ARGS.out) + '-captions.srt'

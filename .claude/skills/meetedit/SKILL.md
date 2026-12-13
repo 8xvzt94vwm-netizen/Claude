@@ -164,6 +164,9 @@ episode re-created block for block.
 ### 6. Deliver
 
 - Send the MP4 (and SRT) with `SendUserFile` using `display: "attach"`.
+- Hindi / Hinglish episodes: also send English subtitles. Write `english.txt` (one plain translation per
+  spoken sentence; keep his English sentences as said), then run
+  `srt_translate.py OUT-captions.srt english.txt OUT-captions-en.srt`.
 - Offer 3–5 catchy Instagram captions that hook rather than repeat the script, with 8–15 hashtags including the
   series name.
 - Offer tweaks, such as block wording, which moments get illustrations, or cut tightness.
@@ -206,6 +209,7 @@ If the user wants a style change, confirm it should apply to all future episodes
 - `scripts/`:
   - `analyze.py`, `plan.py`, `series.py`, `qa.py`: speech, cuts, series, checks.
   - `retext.py`: puts a corrected (Hindi / Hinglish) transcript onto Whisper's word timings.
+  - `srt_translate.py`: English subtitles on the timing of the spoken-language SRT.
   - `base.py`: his picture (static frames, punch-ins, hard cuts, burned-in clean-up).
   - `clean.py`: removes graphics already burned into an edited source.
   - `seg.py`: person matte.
