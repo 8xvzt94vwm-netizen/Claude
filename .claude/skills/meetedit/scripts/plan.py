@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 2: plan the re-cut (edit decision list) and per-clip framing, in Meet's own style.
 
-  plan.py WORKDIR --series SLUG|none [--skill-dir DIR] [--burned-in 0.52|none] [--zoom 1.18] [--trim-start S]
+  plan.py WORKDIR --series SLUG|none [--skill-dir DIR] [--burned-in 0.52|none] [--zoom 1.18] [--trim-start S] [--max-clip 5]
 
 - Speech regions come from the loudness envelope; pauses are trimmed to punctuation-aware targets
   (0.22 s after . ? !, 0.14 s after a comma, 0.10 s elsewhere), snapped to frames, split at shot changes.
@@ -19,6 +19,8 @@
   (hand over his face, false boxes on a painting): the face guard then keeps only detections on that face and
   falls back to that point (widened 1.3x) instead of a false box.
 - --trim-start: skip a sigh, a noise or set-up chatter before the real first line (source seconds).
+- --max-clip (default 5): a take longer than this with no pause to cut at is split at a word gap (nothing is
+  removed), so the 1.0x / punch-in alternation keeps his 2-3 s rhythm through long explanations.
 - --burned-in: the source is an already-edited export with captions/illustrations burned in from this fraction of
   the height down (and usually a name tag and gradient). base.py paints them out; see scripts/clean.py.
 Writes WORKDIR/plan.json.
@@ -46,6 +48,8 @@ def main():
     ap.add_argument('--burned-in', default='none')
     ap.add_argument('--zoom', type=float, default=1.0, help='base reframe zoom (1.0 = as filmed)')
     ap.add_argument('--trim-start', type=float, default=0.0, help='ignore everything before this source second')
+    ap.add_argument('--max-clip', type=float, default=5.0,
+                    help='split a take longer than this (s) at a word gap, so the punch-in rhythm keeps going')
     ap.add_argument('--shot-frame', action='append', default=[],
                     help='SHOT:ZOOM[:CX,CY[:XPOS]] reframe one shot: zoom, his face centre in working-copy px '
                          '(when detection is wrong, e.g. a hand over his face) and where it sits across (0-1)')
@@ -157,6 +161,23 @@ def main():
             first = [w['s'] for w in words if x / FPS <= w['s'] < y / FPS]
             if first and first[0] - x / FPS > 0.12:
                 clips[k][0] = int(round((first[0] - 0.10) * FPS))
+    # long takes without a pause: split at the word gap nearest the middle (a comma or full stop wins if close),
+    # nothing removed; the alternating punch-in then turns it into a jump cut like the rest of his reel
+    k, MAXF = 0, int(a.max_clip * FPS)
+    while k < len(clips):
+        x, y = clips[k]
+        ws = [w for w in words if x / FPS < w['s'] and w['e'] < y / FPS]
+        best = None
+        for w1, w2 in zip(ws, ws[1:]):
+            f = int(round((w1['e'] + w2['s']) / 2 * FPS))
+            if y - x <= MAXF or not (x + 1.2 * FPS <= f <= y - 1.2 * FPS): continue
+            c = w1['text'][-1:]
+            score = abs(f - (x + y) / 2) / (y - x) - (0.3 if c in '.?!।' else 0.15 if c in ',;—' else 0)
+            if best is None or score < best[0]: best = (score, f)
+        if best:
+            clips[k:k + 1] = [[x, best[1]], [best[1], y]]
+        else:
+            k += 1
     if cta:   # the CTA plays over the end of the last shot: use the footage after his last word if there is any
         clips[-1][1] = min(content_end, clips[-1][1] + cta['frames'])
     else:

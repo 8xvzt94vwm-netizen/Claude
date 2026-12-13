@@ -44,6 +44,8 @@ iCloud's CloudKit API directly with made-up headers.
 | Subtitle cues of one or two words | Fixed: long sentences split into near-equal cues. Re-run `gfx.py --dry` to rewrite the SRT. |
 | Hindi text shows as boxes or broken letters | Pillow needs libraqm for Devanagari shaping: `python3 -c "from PIL import features; print(features.check('raqm'))"` must print True (`pip install --upgrade pillow` brings it). |
 | `word 'x' not found` with a Hindi transcript | Use the Devanagari word exactly as `analyze.py` printed it, or a `{"t": seconds}` reference. |
+| Hindi transcript is garbage or repeats one word | Re-run `analyze.py` (chunked decoding is automatic for Hindi). Fix what is still misheard with `retext.py` and a `corrected.txt`. |
+| Block moved down or erased for a moment, face box jumps to his hands or knees | Fixed in `common.py`: a short run of boxes far from good detections on both sides is dropped. If one remains, check `faces.json` around that time. |
 | Odd words in the SRT | Add `"fixes": {"misheard": "correct"}` to the spec. On-screen text is what you write in the blocks. |
 | `illustration {...} not found` | Use a bundled name (`references/graphics-spec.md` lists them), or run `setup.sh` so any `emoji` resolves from the full 3D set. |
 | `block N "..." is on screen only 0.4s` | Two `in` times are too close: merge the blocks or move one. |

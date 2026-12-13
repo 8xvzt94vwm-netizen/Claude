@@ -101,6 +101,23 @@ def face_track(plan, framing, faces, scenes, W=1080):
     for s in set(det_shot.tolist()):
         b = F[det_shot == s]
         med[s] = np.median(b[:, 1:], axis=0)
+    # a box on his hand or knee for a few frames: good detections just before and after agree with each other
+    # and the box is far from both (a seated face cannot jump a face-width away and back within 0.7 s) -> drop it
+    if len(F):
+        off = np.array([np.hypot(d[1] - med[sh][0], d[2] - med[sh][1]) > 0.6 * med[sh][2]
+                        for d, sh in zip(F, det_shot)])
+        keep = np.ones(len(F), bool)
+        for i in np.nonzero(off)[0]:
+            same = (det_shot == det_shot[i]) & ~off
+            prv = np.nonzero(same & (F[:, 0] < F[i, 0]) & (F[:, 0] >= F[i, 0] - 0.7))[0]
+            nxt = np.nonzero(same & (F[:, 0] > F[i, 0]) & (F[:, 0] <= F[i, 0] + 0.7))[0]
+            if not len(prv) or not len(nxt): continue
+            p_, n_ = F[prv[-1]], F[nxt[0]]
+            wr = max(p_[3], n_[3])
+            if (np.hypot(p_[1] - n_[1], p_[2] - n_[2]) < 0.5 * wr
+                    and min(np.hypot(F[i, 1] - q[1], F[i, 2] - q[2]) for q in (p_, n_)) > 1.0 * wr):
+                keep[i] = False
+        F, det_shot = F[keep], det_shot[keep]
     out = []
     for k in range(plan['total_frames']):
         c = next(c for c in cuts if c['out0'] <= k < c['out1'])

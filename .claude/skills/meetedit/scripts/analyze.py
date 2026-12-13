@@ -6,7 +6,7 @@
 Writes into WORKDIR:
   src.mp4           video normalised to 30 fps CFR, 9:16, SDR (no audio)
   audio16k.wav      mono 16 kHz speech track          db10ms.npy   loudness envelope (dB per 10 ms)
-  transcript.json   Whisper output                     words.json   word timings [{text,s,e}] (wav2vec2-aligned for English)
+  transcript.json   Whisper output (Hindi: pause-split chunks)                     words.json   word timings [{text,s,e}] (wav2vec2-aligned for English)
   faces.json        face detections [[t,cx,cy,w],...]  analysis.json  summary (scenes, end card)
   endcard_detected.png  if the source already ends on a static end card
 Prints the numbered transcript to use when writing spec.json.
@@ -80,13 +80,106 @@ def audio(src, work):
 
 # ------------------------------------------------------------------ transcription
 def transcribe(work, model, language):
+    """Whisper. English: one pass. Anything else (his Hindi / Hinglish): pause-split chunks.
+
+    One long Hindi pass drifts and then collapses (a single "word" spanning 20 s, or the same word looped), so
+    Hindi is decoded 3-9 s at a time, cut in the middle of his pauses. A chunk that Whisper's language ID hears
+    as English (he switches into English for whole sentences) is decoded as English, and a chunk whose Hindi
+    decode still fails is decoded again as English and the better result is kept.
+    """
     import whisper
     m = whisper.load_model(model)
-    kw = dict(word_timestamps=True, verbose=False, condition_on_previous_text=False)
-    if language: kw['language'] = language
-    r = m.transcribe(f'{work}/audio16k.wav', **kw)
+    audio = whisper.load_audio(f'{work}/audio16k.wav')
+    probs = {}
+    if not language:
+        mel = whisper.log_mel_spectrogram(whisper.pad_or_trim(audio), m.dims.n_mels).to(m.device)
+        _, probs = m.detect_language(mel)
+        language = max(probs, key=probs.get)
+        # Hinglish often detects as English: any other language with real weight means a code-switched talk
+        other = max((k for k in probs if k != 'en'), key=probs.get)
+        if language == 'en' and probs[other] > 0.15: language = other
+    kw = dict(word_timestamps=True, verbose=None, condition_on_previous_text=False, fp16=False)
+    if language == 'en':
+        r = m.transcribe(audio, language='en', **kw)
+    else:
+        r = transcribe_chunks(m, audio, language, np.load(f'{work}/db10ms.npy'), kw)
+    r['language'] = language
     json.dump(r, open(f'{work}/transcript.json', 'w'), ensure_ascii=False, indent=1)
     return r
+
+
+def pause_points(db, t_end, lo=3.0, hi=9.0):
+    """Chunk boundaries in the middle of pauses (>= 0.2 s below the speech threshold), chunks lo..hi seconds."""
+    floor = float(np.percentile(db, 10)); th = max(-40.0, floor + 10) - 6
+    quiet, cands, run = db < th, [], 0
+    for i, q in enumerate(quiet):
+        if q: run += 1; continue
+        if run >= 20: cands.append((i - run / 2) / 100)
+        run = 0
+    pts = [0.0]
+    for c in cands:
+        if c - pts[-1] >= lo and t_end - c >= 1.5: pts.append(c)
+    pts.append(t_end)
+    sm = np.convolve(db, np.ones(5) / 5, mode='same')
+    out = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        while b - a > hi:                  # no pause long enough: split at the quietest moment near the middle
+            i0, i1 = int((a + lo) * 100), int((b - lo) * 100)
+            if i1 <= i0: break
+            a = (i0 + int(np.argmin(sm[i0:i1]))) / 100
+            out.append(a)
+        out.append(b)
+    return out, th
+
+
+def _looped(ws):
+    from collections import Counter
+    t = [w['word'].strip().lower() for w in ws]
+    if len(t) < 6: return False
+    if Counter(t).most_common(1)[0][1] > 0.35 * len(t): return True
+    return Counter(tuple(t[i:i + 3]) for i in range(len(t) - 2)).most_common(1)[0][1] >= 3
+
+
+def _decode(m, seg, lang, kw):
+    r = m.transcribe(seg, language=lang, **kw)
+    ws = [w for s_ in r['segments'] for w in s_.get('words', [])]
+    lp = float(np.mean([s_['avg_logprob'] for s_ in r['segments']])) if r['segments'] else -9.0
+    # failure: a loop, a 'word' held for seconds, or a nonsense decode (good Hindi chunks score about -0.3..-0.55,
+    # English speech decoded as Hindi about -3)
+    bad = _looped(ws) or any(w['end'] - w['start'] > 2.5 for w in ws) or lp < -1.0
+    return r, lp, bad
+
+
+def transcribe_chunks(m, audio, language, db, kw):
+    import whisper
+    SR = 16000
+    pts, th = pause_points(db, len(audio) / SR)
+    segs, log = [], []
+    for a, b in zip(pts, pts[1:]):
+        seg = audio[int(a * SR):int(b * SR)]
+        # he switches into English for whole sentences: Whisper's own language ID per chunk says when
+        mel = whisper.log_mel_spectrogram(whisper.pad_or_trim(seg), m.dims.n_mels).to(m.device)
+        p_en = float(m.detect_language(mel)[1].get('en', 0))
+        used = 'en' if p_en >= 0.6 else language
+        r, lp, bad = _decode(m, seg, used, kw)
+        if bad and used != 'en':           # failed as Hindi: probably English speech
+            r2, lp2, bad2 = _decode(m, seg, 'en', kw)
+            if not bad2 or lp2 > lp: r, lp, bad, used = r2, lp2, bad2, 'en'
+        log.append(dict(a=round(a, 2), b=round(b, 2), lang=used, p_en=round(p_en, 2), logprob=round(lp, 2), failed=bad))
+        print(f'      {a:6.2f}-{b:6.2f} {used}{" (failed)" if bad else ""}: '
+              + ' '.join(s_['text'].strip() for s_ in r['segments'])[:110], flush=True)
+        first = True
+        for s_ in r['segments']:
+            s_['start'] += a; s_['end'] += a
+            for w in s_.get('words', []):
+                w['start'] += a; w['end'] += a
+                if first:                  # Whisper pins a chunk's first word to the chunk start: use the onset
+                    first = False
+                    i = int(a * 100)
+                    while i < len(db) and db[i] < th: i += 1
+                    if w['start'] - a < 0.08 and i / 100 < w['end'] - 0.08: w['start'] = i / 100
+            segs.append(s_)
+    return dict(text=' '.join(s_['text'].strip() for s_ in segs), segments=segs, chunks=log)
 
 
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen ' \

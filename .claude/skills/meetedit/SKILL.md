@@ -39,6 +39,7 @@ node $SK/scripts/fetch_icloud.js "<share.icloud.com/photos link>" $WORK/dl      
 node $SK/scripts/fetch_icloud_drive.js "<icloud.com/iclouddrive link>" $WORK/dl   # iCloud Drive links
 python3 $SK/scripts/series.py match "<what the user said>" --skill-dir $SK   # -> series slug, or NONE
 python3 $SK/scripts/analyze.py <video> $WORK --skill-dir $SK
+python3 $SK/scripts/retext.py $WORK $WORK/corrected.txt                   # Hindi: fix what Whisper misheard
 python3 $SK/scripts/plan.py $WORK --series <slug> --skill-dir $SK [--zoom 1.18] [--burned-in 0.52]
 python3 $SK/scripts/base.py $WORK
 # write $WORK/spec.json (words + output times are in $WORK/plan.json)
@@ -111,10 +112,18 @@ time. Read both before writing the spec.
 - **Lighting:** `base.py` measures his face in every clip and brings it gently towards his reels' brightness
   (log line `light: ...`). Nothing to set. Big problems (a blown-out window, mixed colour light) can't be fixed
   here, so mention them to the user.
-- **Hindi / Hinglish speech:** Whisper transcribes Hindi in Devanagari. Spec time references can use those
-  words as written (`"in": "रिपोर्ट"`), or `{"t": seconds}` from `plan.json`. The on-screen blocks stay in his
-  English written voice (as in his reels), and Hindi words such as a series name render in Noto Serif Devanagari
-  Bold, matched to the Baskerville.
+- **Hindi / Hinglish speech:** `analyze.py` transcribes Hindi in 3–9 s chunks cut at his pauses (one long pass
+  drifts and collapses), and decodes as English any chunk Whisper's language ID hears as English (he switches
+  for whole sentences). Whisper still mishears Hinglish ("दुकाल" for दुकान, "बौवल दुम्मुमेंस" for bowel
+  movements), and the SRT should show what he said. So read the chunks `analyze.py` printed, write
+  `corrected.txt` (one line per chunk: `START END<tab>text`, Hindi in Devanagari, his English words in Latin, with
+  punctuation), and run `retext.py $WORK corrected.txt` **before** `plan.py`. It keeps Whisper's timings and
+  writes the corrected words. Leave out a word you can't make out rather than guess it.
+  Spec time references can use the corrected words (`"in": "रिपोर्ट"`), or `{"t": seconds}` from
+  `plan.json`. The on-screen blocks stay in his English written voice (as in his reels). Hindi words, such as a
+  series name, render in Noto Serif Devanagari Bold, matched to the Baskerville.
+- **Long takes:** `plan.py` splits any take over 5 s with no pause to cut at (`--max-clip`). The split falls at a
+  word gap and removes nothing, so long explanations keep his 2–3 s punch-in rhythm.
 
 ### 4. spec.json
 
@@ -196,6 +205,7 @@ If the user wants a style change, confirm it should apply to all future episodes
 
 - `scripts/`:
   - `analyze.py`, `plan.py`, `series.py`, `qa.py`: speech, cuts, series, checks.
+  - `retext.py`: puts a corrected (Hindi / Hinglish) transcript onto Whisper's word timings.
   - `base.py`: his picture (static frames, punch-ins, hard cuts, burned-in clean-up).
   - `clean.py`: removes graphics already burned into an edited source.
   - `seg.py`: person matte.
