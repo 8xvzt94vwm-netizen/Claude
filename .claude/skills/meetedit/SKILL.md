@@ -171,8 +171,9 @@ the same.
        --cta "Follow the|Gut Myths series." --cta-seconds 1.2
    ```
    `|` splits the lines. The first is cream and the rest are coral, as in his ending. For a name that is not in
-   Latin letters, also pass `--slug` (e.g. `--slug the-gut-reportnama`). A long name reads better on three lines:
-   `"Follow the|THE GUT x रिपोर्टनामा|series."`.
+   Latin letters, also pass `--slug` (e.g. `--slug the-gut-reportnama`). A long name reads better on three lines. When the
+   name itself starts with "THE", drop the article: `"Follow|THE GUT x रिपोर्टनामा|series."`. The THE GUT x …
+   series share that shape.
 2. **Persist it.** In the repo, commit and push. Otherwise run `repackage.py SKILL_DIR OUT_DIR` and send the `.skill`
    file for the user to save again.
 
