@@ -30,7 +30,7 @@ GRADE = 'eq=contrast=1.03:saturation=1.03'       # his footage is natural: only 
 W, H = 1080, 1920
 FACE_Y = 0.33          # his face centre sits a third of the way down the frame
 FACE_LUMA = 108.0      # median face brightness in his reels
-GAMMA_LIM = (0.94, 1.18)
+EXPOSURE_LIM = (-0.3, 1.0)      # face light: at most about one stop up, a third down
 
 
 def probe_video(path):
@@ -74,16 +74,20 @@ def face_luma(src, t, face, sw, sh):
 
 
 def light_luts(plan, faces, burned):
-    """Per clip: a gamma curve that brings his face towards FACE_LUMA (None = leave as filmed)."""
+    """Per clip: a tone curve that brings his face towards FACE_LUMA (clips left out stay as filmed).
+
+    Measured per clip, applied per shot: the light is the same through a shot (only his head turns), so one
+    curve per shot keeps the brightness steady across the jump cuts inside it.
+    """
     out = {}
     if burned: return out, []
     FPS, SW, SH = plan['fps'], plan['sw'], plan['sh']
     mn = 95 * SW / 720
     report = []
     x = np.arange(256, dtype=np.float32) / 255
+    per_shot = {}
     for i, c in enumerate(plan['clips']):
         if c.get('freeze'): continue
-        ls = []
         for u in (0.25, 0.5, 0.75):
             t = (c['src0'] + u * (c['src1'] - c['src0'])) / FPS
             # only boxes on the face this clip is framed on (false boxes on paintings, trophies are skipped)
@@ -91,15 +95,19 @@ def light_luts(plan, faces, burned):
                     and np.hypot(d[1] - c['fx'], d[2] - c['fy']) < 0.35 * d[3]]
             if not near: continue
             l = face_luma(plan['src'], t, min(near, key=lambda d: abs(d[0] - t)), SW, SH)
-            if l: ls.append(l)
-        if not ls: continue
+            if l: per_shot.setdefault(c['shot'], []).append(l)
+    for shot, ls in sorted(per_shot.items()):
         L = float(np.median(ls))
-        g = float(np.clip(np.log(max(L, 20) / 255) / np.log(FACE_LUMA / 255), *GAMMA_LIM))   # out = in^(1/g) hits FACE_LUMA
-        g = 1 + (g - 1) * 0.8          # most of the way, never all: keep his natural contrast
-        if abs(L - FACE_LUMA) < 4: g = 1.0
-        report.append(f'{L:.0f}->{255 * (L / 255) ** (1 / g):.0f}')
-        if g != 1.0:
-            out[i] = np.clip(255 * x ** (1 / g), 0, 255).astype(np.uint8)
+        if abs(L - FACE_LUMA) < 4: continue
+        # exposure-style curve y = (1+a)x / (1+ax): lifts (or lowers) the midtones like a camera exposure change,
+        # keeps black at black and rolls highlights off, so a dim face comes up without milky blacks or a
+        # blown-out window. Aim 80% of the way to his reels' face brightness, at most about one stop.
+        xL, xT = L / 255, (L + 0.8 * (FACE_LUMA - L)) / 255
+        a_ = float(np.clip((xT - xL) / (xL * (1 - xT)), *EXPOSURE_LIM))
+        lut = np.clip(255 * (1 + a_) * x / (1 + a_ * x) + 0.5, 0, 255).astype(np.uint8)
+        report.append(f'shot {shot} {L:.0f}->{255 * (1 + a_) * xL / (1 + a_ * xL):.0f}')
+        for i, c in enumerate(plan['clips']):
+            if c['shot'] == shot and not c.get('freeze'): out[i] = lut
     return out, report
 
 
@@ -152,7 +160,7 @@ def main():
 
     faces = json.load(open(f'{WORK}/faces.json'))
     luts, lrep = light_luts(plan, faces, burned)
-    if lrep: print('light: face brightness per clip ' + ', '.join(lrep) + f' (his reels ~{FACE_LUMA:.0f})')
+    if lrep: print('light: face brightness per shot ' + ', '.join(lrep) + f' (his reels ~{FACE_LUMA:.0f})')
     hi = hires_source(plan, burned)
     src_path, R = plan['src'], 1.0
     vf = 'null' if burned else GRADE         # an edited export is already graded

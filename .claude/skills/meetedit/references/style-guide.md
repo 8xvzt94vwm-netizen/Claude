@@ -11,8 +11,9 @@ his own edits. Don't "improve" the look per episode. If he wants a change, it ap
   colour cast.
 - **Static frames and hard cuts.** Nothing moves inside a clip: no push-ins, drifts or whip pans.
 - **Framing:** his face is centred, about 340 px wide, its centre a third of the way down (y ≈ 630). Footage where
-  he sits smaller is reframed (`plan.py --zoom`). His face is lit to about luma 108; clips that are darker or
-  brighter are eased towards it with a midtone curve.
+  he sits smaller is reframed (`plan.py --zoom`). His face is lit to about luma 108. A shot that is darker or
+  brighter is eased 80% of the way there with one exposure-style curve per shot. The curve moves at most about
+  one stop up or a third of a stop down, keeps blacks black and rolls off highlights.
 - **Jump cuts.** A shot opens as filmed (1.0x). The jump cuts inside it alternate a gentle 1.12x punch-in centred
   on his face and the 1.0x frame.
 - **Rhythm.** Pauses are trimmed to 0.22 s after a sentence, 0.14 s after a comma, and 0.10 s elsewhere.
