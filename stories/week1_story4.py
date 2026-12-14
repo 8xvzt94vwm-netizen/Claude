@@ -16,8 +16,8 @@ IVORY = (251, 246, 238); IVORY2 = (243, 235, 222); PAPER = (255, 253, 249)
 ROSE = (214, 162, 160); ROSE_L = (238, 208, 202); ROSE_D = (196, 120, 122)
 TERRA = (190, 118, 92); SAGE = (160, 178, 152); SAGE_D = (112, 134, 108); COCOA = (74, 56, 52)
 
-def hand(size, w=600):
-    f = ImageFont.truetype(FD + "Caveat.ttf", size); f.set_variation_by_axes([w]); return f
+def hand(size, w=600):  # text face (was handwriting; now elegant serif)
+    f = ImageFont.truetype(FD + "CormorantGaramond.ttf", int(size * 0.9)); f.set_variation_by_axes([min(700, w + 100)]); return f
 def serif(size, w=600):
     f = ImageFont.truetype(FD + "CormorantGaramond.ttf", size); f.set_variation_by_axes([w]); return f
 
