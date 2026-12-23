@@ -3,98 +3,100 @@
 <head>
 <meta charset="utf-8">
 <title>Riya &amp; Udit's wedding</title>
-<meta name="claude:search" content="A scrolling wedding invitation for Riya and Udit. A guest taps carved paper doors, silk curtains part on a palace garden, and scrolling moves the camera through ornate archways into each ceremony, from dawn to a night sky with lanterns and fireworks. It has dates, dress notes, a scratch-to-reveal date, a map link and a countdown. Also called a parallax wedding website, wedding e-invite or digital shaadi card.">
+<meta name="claude:search" content="A scrolling wedding invitation for Riya and Udit in painted Rajasthani style. A guest taps carved paper doors, walks up to a pink palace, meets Ganesha, rides past the functions in a flower-covered vintage car and passes through marble archways into each ceremony, from dawn to a night sky with lanterns and fireworks. It has dates, dress notes, a scratch-to-reveal date, a map link and a countdown. Also called a parallax wedding website or digital shaadi card.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Pinyon+Script&family=Tiro+Devanagari+Sanskrit&display=block" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="shut">
-<canvas id="back" aria-hidden="true"></canvas>
+<div id="track" aria-hidden="true"></div>
+<div id="world">
+  <div id="skies"></div><div id="rays"></div><canvas id="back" aria-hidden="true"></canvas>
+
+  <section class="scene" id="hero">
+    <img id="palace" src="img/palace.webp" alt="A pink sandstone palace at dawn with white domes, climbing roses and a glowing doorway">
+    <img class="c" id="fountain" src="img/fountain.webp" alt="A three-tier marble fountain with floating petals and diyas">
+    <img class="fl" src="img/flowers_l.webp" alt=""><img class="fr" src="img/flowers_r.webp" alt="">
+    <div id="names"><p class="dev w" lang="sa">॥ श्री गणेशाय नमः ॥</p><h1><span class="ink">Riya</span><span class="ink amp">&amp;</span><span class="ink">Udit</span></h1><p class="date w">26 &amp; 27 February 2027</p></div>
+    <div id="hint"><span>Scroll to enter</span><svg viewBox="0 0 24 24"><path d="M6 5l6 6 6-6M6 13l6 6 6-6"/></svg></div>
+  </section>
+
+  <section class="scene" id="invoke">
+    <div class="mandala" data-m="d"></div><div class="halo"></div>
+    <img class="c em" src="img/ganesha.webp" alt="Lord Ganesha seated on a pink lotus, blessing, with two lit diyas">
+    <img class="bell" style="left:-.3rem" src="img/bell_a.webp" alt=""><img class="bell" style="left:2.9rem" src="img/bell_b.webp" alt=""><img class="bell" style="right:2.9rem" src="img/bell_b.webp" alt=""><img class="bell" style="right:-.3rem" src="img/bell_a.webp" alt="">
+    <img class="fl" src="img/flowers_l.webp" alt=""><img class="fr" src="img/flowers_r.webp" alt="">
+    <div class="panel" data-in="1.35" data-out="2.45"><p class="dev big w" lang="sa">श्री गणेशाय नमः</p><h2 class="ink">Shree Ganeshay Namah</h2><p class="verse w">Vakratunda Mahakaya Suryakoti Samaprabha</p></div>
+    <div class="panel" data-in="2.55" data-out="3.65"><p class="body w">Before the grand celebrations unfold, we invoke <b>grace, clarity, and protection</b> at the threshold of <b>Riya &amp; Udit’s</b> new chapter. Join our families as we seek blessings for an auspicious beginning.</p></div>
+  </section>
+
+  <section class="scene" id="scratch">
+    <div class="panel mid" data-in=".45" data-out="1.95"><h2 class="ink">Scratch to reveal</h2>
+      <div id="heart"><div id="under"><span>Saturday</span><b>27</b><span class="sc">February</span><span>2027</span></div><canvas id="foil"></canvas><img src="img/heart.webp" alt=""></div>
+      <button id="reveal">Reveal the date</button></div>
+  </section>
+
+  <section class="scene" id="drive">
+    <div id="wall"></div><div id="ground"></div><div class="band" id="band1"></div>
+    <div class="panel" data-in=".3" data-out="4.75"><h2 class="ink big">The celebrations</h2></div>
+    <a class="stop" href="#puja"><img src="img/kalash.webp" alt=""><b>Ganesh Puja</b><span>Friday, Feb 26</span></a>
+    <a class="stop" href="#grah"><img src="img/havan.webp" alt=""><b>Grahshantak</b><span>Saturday, Feb 27</span></a>
+    <a class="stop" href="#hasta"><img src="img/mandap.webp" alt=""><b>Hastamelap</b><span>Saturday, Feb 27</span></a>
+    <div id="car"><i></i><img class="body" src="img/car.webp" alt="An ivory and gold vintage wedding car covered in flowers"><img class="wh" src="img/wheel1.webp" alt=""><img class="wh" src="img/wheel2.webp" alt=""></div>
+    <div class="band" id="band2"></div>
+    <img class="fl" src="img/flowers_l.webp" alt=""><img class="fr" src="img/flowers_r.webp" alt="">
+  </section>
+
+  <section class="scene fn" id="puja">
+    <div class="mandala" data-m="d"></div><div class="halo"></div>
+    <img class="c em" src="img/kalash.webp" alt="A brass kalash with coconut and mango leaves on a puja table with flowers and diyas">
+    <img class="fl" src="img/flowers_l.webp" alt=""><img class="fr" src="img/flowers_r.webp" alt="">
+    <img class="gate" src="img/gate_puja.webp" alt=""><img class="gate" src="img/gate_puja.webp" alt="">
+    <div class="panel" data-in="2.05" data-out="3.1"><h3 class="w">Ganesh Puja &amp; Pre-Wedding Rituals</h3><p class="sub ink">Sev Muhurat &amp; Matruka Sthapan</p>
+      <div class="two"><div class="tile"><em>Sev Muhurat</em><b>8:00 AM</b><span>Friday,<br>Feb 26, 2027</span></div><div class="tile"><em>Matruka Sthapan</em><b>9:00 AM</b><span>Friday,<br>Feb 26, 2027</span></div></div></div>
+    <div class="panel" data-in="3.2" data-out="4.2"><div class="note"><em class="w">Dress note</em><p class="w">Sacred silk, <b>vermilion accents,</b> effortless morning poise</p></div><div class="rule"></div><div class="note"><em class="w">Host</em><p class="w"><b>The Desai &amp; Chauhan Families</b></p></div></div>
+  </section>
+
+  <section class="scene fn" id="grah">
+    <div class="mandala" data-m="d"></div><div class="halo"></div>
+    <img class="c em" src="img/havan.webp" alt="A copper havan kund with sacred fire on a rangoli">
+    <img class="fl" src="img/flowers_l.webp" alt=""><img class="fr" src="img/flowers_r.webp" alt="">
+    <img class="gate" src="img/gate_grah.webp" alt=""><img class="gate" src="img/gate_grah.webp" alt="">
+    <div class="panel" data-in="2.05" data-out="3.2"><h3 class="w">The Quiet Sanctification</h3><p class="sub ink huge">Grahshantak</p><p class="body w">Rooted in <b>stillness and ancestral devotion,</b> Grahshantak harmonizes the elements and prepares the home for sacred vows. Step into the morning light with us as prayers set the rhythm for forever.</p></div>
+    <div class="panel" data-in="3.3" data-out="4.4"><div class="tile wide"><em>Date &amp; time</em><b>9:30 AM</b><span>Saturday, Feb 27, 2027</span></div><div class="note"><em class="w">Venue</em><p class="w"><b>Unique Resort, Majestic Hall</b></p></div><div class="two"><div class="note"><em class="w">Midday feast</em><p class="w"><b class="t">12:00 PM</b> following the rituals</p></div><div class="note"><em class="w">Dress note</em><p class="w">Heritage pastels, ivory, or <b>soft gold</b></p></div></div></div>
+  </section>
+
+  <section class="scene fn night" id="hasta">
+    <div class="mandala" data-m="n"></div><div class="halo"></div>
+    <img class="c em" src="img/mandap.webp" alt="A domed mandap hung with roses, marigolds and lanterns">
+    <img class="c" id="walk" src="img/couple.webp" alt="The bride and groom, seen from behind, walking hand in hand">
+    <img class="fl" src="img/flowers_l.webp" alt=""><img class="fr" src="img/flowers_r.webp" alt="">
+    <img class="gate" src="img/gate_hasta.webp" alt=""><img class="gate" src="img/gate_hasta.webp" alt="">
+    <div class="panel" data-in="3.25" data-out="4.35"><h3 class="w">The Sacred Union</h3><p class="sub ink huge">Riya &amp; Udit</p><p class="body w">With the divine grace of <b>Shri Shankardada, Smt. Kaminiben &amp; Shri Nishchalbhai Desai</b> and <b>Smt. Sangeetaben &amp; Shri Bankimbhai Chauhan</b> invite you to witness the joining of hands and hearts under the evening sky.</p></div>
+    <div class="panel" data-in="4.45" data-out="5.4"><p class="sub ink huge">Hastamelap</p><div class="tile wide"><b>7:00 PM</b><span>Saturday, Feb 27, 2027</span></div><div class="tile wide low"><em>Evening feast</em><b>7:30 PM</b></div></div>
+    <div class="panel" data-in="5.5" data-out="6.6"><div class="note"><em class="w">Venue</em><p class="w"><b>Unique Resort &amp; Lifestyle GreenField Lawn Party Plot,</b> beside Manav Seva Trust, Bhagod Coastal Highway, Valsad, Gujarat – 396020</p></div><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Unique+Resort+Lifestyle+GreenField+Lawn+Party+Plot+Bhagod+Coastal+Highway+Valsad+396020">View on map</a><div class="note"><em class="w">Dress note</em><p class="w">Couture festive, <b>heirloom weaves,</b> understated shimmer</p></div></div>
+  </section>
+
+  <section class="scene night" id="count">
+    <img class="lan" src="img/lantern.webp" alt="" style="left:.4rem"><img class="lan" src="img/lantern.webp" alt="" style="right:.4rem">
+    <div class="panel mid" data-in=".45" data-out="1.75"><h2 class="ink">Until Hastamelap</h2><div id="clock"><div><b id="cd">0</b>days</div><div><b id="ch">0</b>hours</div><div><b id="cm">0</b>minutes</div><div><b id="cs">0</b>seconds</div></div></div>
+  </section>
+
+  <section class="scene night" id="close">
+    <div class="mandala" data-m="n"></div>
+    <img class="c" id="pair" src="img/couple.webp" alt="The bride and groom watching the fireworks">
+    <img class="fl" src="img/flowers_l.webp" alt=""><img class="fr" src="img/flowers_r.webp" alt="">
+    <div class="panel" data-in=".5" data-out="99"><h2 class="ink">A sweet note from the groom’s side</h2><p class="body w">Though this invitation arrives in a small fold, <b>the warmth inside is boundless</b>—your presence will make our joy complete.</p><p class="sign ink">Riya &amp; Udit</p></div>
+  </section>
+
+  <div id="bloom"></div><canvas id="front" aria-hidden="true"></canvas>
+</div>
 
 <div id="intro">
   <canvas id="silk"></canvas><div id="leak"></div>
   <div id="doorL" class="door"><i></i><b></b></div><div id="doorR" class="door"><i></i><b></b></div>
   <button id="plaque"><img src="img/plaque.webp" alt=""><span><b>Riya &amp; Udit</b><em>Tap to open</em></span></button>
 </div>
-
-<main id="app">
-  <section class="scene" id="hero" style="--h:300"><div class="stage">
-    <img class="gd" id="gBack" data-d=".25" src="img/garden_back.webp" alt="A palace garden at first light, with a fountain and roses">
-    <img class="gd" id="gMid" data-d=".55" src="img/garden_mid.webp" alt="">
-    <img class="gd" id="gFront" data-d="1.3" src="img/garden_front.webp" alt="">
-    <img id="garland" data-d=".9" src="img/garland.webp" alt="">
-    <div id="names">
-      <p class="dev w" lang="sa">॥ श्री गणेशाय नमः ॥</p>
-      <h1><span class="ink">Riya</span><span class="ink amp">&amp;</span><span class="ink">Udit</span></h1>
-      <p class="date w">26 &amp; 27 February 2027</p>
-    </div>
-    <div id="hint"><span>Scroll to enter</span><svg viewBox="0 0 24 34"><path d="M4 6l8 8 8-8M4 18l8 8 8-8"/></svg></div>
-  </div></section>
-
-  <section class="scene" id="invoke" style="--h:300"><div class="stage">
-    <div class="mandala" data-d=".3"></div><div class="vine"></div><div class="vine r"></div>
-    <img class="bell" style="left:-.3rem" src="img/bell_a.webp" alt=""><img class="bell" style="left:3rem" src="img/bell_b.webp" alt=""><img class="bell" style="right:3rem" src="img/bell_b.webp" alt=""><img class="bell" style="right:-.3rem" src="img/bell_a.webp" alt="">
-    <div class="panel mid" data-in=".3" data-out=".6"><p class="dev big w" lang="sa">श्री गणेशाय नमः</p><h2 class="ink">Shree Ganeshay Namah</h2><p class="verse w">Vakratunda Mahakaya Suryakoti Samaprabha</p></div>
-    <div class="panel mid" data-in=".64" data-out="9"><p class="body w">Before the grand celebrations unfold, we invoke <b>grace, clarity, and protection</b> at the threshold of <b>Riya &amp; Udit’s</b> new chapter. Join our families as we seek blessings for an auspicious beginning.</p></div>
-  </div></section>
-
-  <section id="scratch">
-    <h2 class="ink" data-show>Scratch to reveal</h2>
-    <div id="heart" data-show><div id="under"><span>Saturday</span><b>27</b><span class="sc">February</span><span>2027</span></div><canvas id="foil"></canvas><img src="img/heart.webp" alt=""></div>
-    <button id="reveal" data-show>Reveal the date</button>
-  </section>
-
-  <section class="scene" id="path" style="--h:240"><div class="stage">
-    <h2 class="ink big" data-show>The celebrations</h2>
-    <svg id="road" viewBox="0 0 220 300" aria-hidden="true"></svg>
-    <a class="stop" href="#puja" style="left:27%;top:35%"><img src="img/kalash.webp" alt=""><b>Ganesh Puja</b><span>Friday, Feb 26</span></a>
-    <a class="stop" href="#grah" style="left:72%;top:59%"><img src="img/havan.webp" alt=""><b>Grahshantak</b><span>Saturday, Feb 27</span></a>
-    <a class="stop" href="#hasta" style="left:32%;top:83%"><img src="img/mandap.webp" alt=""><b>Hastamelap</b><span>Saturday, Feb 27</span></a>
-  </div></section>
-
-  <section class="scene fn" id="puja" style="--h:460"><div class="stage">
-    <div class="mandala" data-d=".3"></div><div class="halo"></div>
-    <img class="em" data-d=".6" src="img/kalash.webp" alt="A brass kalash with coconut, mango leaves and two lit diyas">
-    <img class="cor" data-d="1.4" src="img/corner.webp" alt=""><div class="cor r" data-d="1.4"><img src="img/corner.webp" alt=""></div>
-    <img class="gate in" src="img/gate_puja.webp" alt=""><img class="gate" src="img/gate_puja.webp" alt="">
-    <div class="panel" data-in=".42" data-out=".68"><h3 class="w">Ganesh Puja &amp; Pre-Wedding Rituals</h3><p class="sub ink">Sev Muhurat &amp; Matruka Sthapan</p>
-      <div class="two"><div class="tile"><em>Sev Muhurat</em><b>8:00 AM</b><span>Friday,<br>Feb 26, 2027</span></div><div class="tile"><em>Matruka Sthapan</em><b>9:00 AM</b><span>Friday,<br>Feb 26, 2027</span></div></div></div>
-    <div class="panel" data-in=".72" data-out="9"><div class="note"><em class="w">Dress note</em><p class="w">Sacred silk, <b>vermilion accents,</b> effortless morning poise</p></div><div class="rule"></div><div class="note"><em class="w">Host</em><p class="w"><b>The Desai &amp; Chauhan Families</b></p></div></div>
-  </div></section>
-
-  <section class="scene fn" id="grah" style="--h:460"><div class="stage">
-    <div class="mandala" data-d=".3"></div><div class="halo"></div>
-    <img class="em" data-d=".6" src="img/havan.webp" alt="A havan kund with a sacred fire, ringed with flowers">
-    <img class="cor" data-d="1.4" src="img/corner.webp" alt=""><div class="cor r" data-d="1.4"><img src="img/corner.webp" alt=""></div>
-    <img class="gate in" src="img/gate_grah.webp" alt=""><img class="gate" src="img/gate_grah.webp" alt="">
-    <div class="panel" data-in=".42" data-out=".69"><h3 class="w">The Quiet Sanctification</h3><p class="sub ink huge">Grahshantak</p><p class="body w">Rooted in <b>stillness and ancestral devotion,</b> Grahshantak harmonizes the elements and prepares the home for sacred vows. Step into the morning light with us as prayers set the rhythm for forever.</p></div>
-    <div class="panel" data-in=".73" data-out="9"><div class="tile wide"><em>Date &amp; time</em><b>9:30 AM</b><span>Saturday, Feb 27, 2027</span></div><div class="note"><em class="w">Venue</em><p class="w"><b>Unique Resort, Majestic Hall</b></p></div><div class="two"><div class="note"><em class="w">Midday feast</em><p class="w"><b class="t">12:00 PM</b> following the rituals</p></div><div class="note"><em class="w">Dress note</em><p class="w">Heritage pastels, ivory, or <b>soft gold</b></p></div></div></div>
-  </div></section>
-
-  <section class="scene fn night" id="hasta" style="--h:580"><div class="stage">
-    <div class="mandala" data-d=".3"></div><div class="halo"></div>
-    <img class="em" data-d=".6" src="img/mandap.webp" alt="A white domed mandap hung with roses and marigolds">
-    <img class="cor" data-d="1.4" src="img/corner.webp" alt=""><div class="cor r" data-d="1.4"><img src="img/corner.webp" alt=""></div>
-    <img class="gate in" src="img/gate_hasta.webp" alt=""><img class="gate" src="img/gate_hasta.webp" alt="">
-    <div class="panel" data-in=".36" data-out=".56"><h3 class="w">The Sacred Union</h3><p class="sub ink huge">Riya &amp; Udit</p><p class="body w">With the divine grace of <b>Shri Shankardada, Smt. Kaminiben &amp; Shri Nishchalbhai Desai</b> and <b>Smt. Sangeetaben &amp; Shri Bankimbhai Chauhan</b> invite you to witness the joining of hands and hearts under the evening sky.</p></div>
-    <div class="panel" data-in=".59" data-out=".77"><p class="sub ink huge">Hastamelap</p><div class="tile wide"><b>7:00 PM</b><span>Saturday, Feb 27, 2027</span></div><div class="tile wide low"><em>Evening feast</em><b>7:30 PM</b></div></div>
-    <div class="panel" data-in=".8" data-out="9"><div class="note"><em class="w">Venue</em><p class="w"><b>Unique Resort &amp; Lifestyle GreenField Lawn Party Plot,</b> beside Manav Seva Trust, Bhagod Coastal Highway, Valsad, Gujarat – 396020</p></div><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Unique+Resort+Lifestyle+GreenField+Lawn+Party+Plot+Bhagod+Coastal+Highway+Valsad+396020">View on map</a><div class="note"><em class="w">Dress note</em><p class="w">Couture festive, <b>heirloom weaves,</b> understated shimmer</p></div></div>
-  </div></section>
-
-  <section id="count" class="night">
-    <img class="lan" src="img/lantern.webp" alt="" style="left:.4rem"><img class="lan" src="img/lantern.webp" alt="" style="right:.4rem">
-    <h2 class="ink" data-show>Until Hastamelap</h2>
-    <div id="clock"><div data-show><b id="cd">0</b>days</div><div data-show><b id="ch">0</b>hours</div><div data-show><b id="cm">0</b>minutes</div><div data-show><b id="cs">0</b>seconds</div></div>
-  </section>
-
-  <section class="scene night" id="close" style="--h:200"><div class="stage">
-    <div class="mandala" data-d=".3"></div>
-    <img class="cor" data-d="1.2" src="img/corner.webp" alt=""><div class="cor r" data-d="1.2"><img src="img/corner.webp" alt=""></div>
-    <div class="panel mid" data-in=".2" data-out="9"><h2 class="ink">A sweet note from the groom’s side</h2><p class="body w">Though this invitation arrives in a small fold, <b>the warmth inside is boundless</b>—your presence will make our joy complete.</p><p class="sign ink">Riya &amp; Udit</p></div>
-  </div></section>
-</main>
-
-<canvas id="front" aria-hidden="true"></canvas>
 <div id="ui"><button id="auto" aria-pressed="false" aria-label="Scroll for me" title="Scroll for me"><svg class="a" viewBox="0 0 24 24"><path d="M6 5l6 6 6-6M6 13l6 6 6-6"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="snd" aria-pressed="false" aria-label="Mute the music" title="Mute the music"><svg class="a" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M9 18V9M19 13V4l-7 1.4M4 4l16 16"/><circle cx="6.5" cy="18" r="2.5"/></svg></button></div>
 <audio id="music" src="music.mp3" preload="auto" loop></audio>
 <script src="gsap.min.js"></script>
