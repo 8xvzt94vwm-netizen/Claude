@@ -59,7 +59,7 @@ if (!calm) {
   show('dl div', e => gsap.fromTo(e, { y: '1.6rem', opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'power3.out' }), .9); show('.map,#reveal', e => gsap.fromTo(e, { scale: .8, opacity: 0 }, { scale: 1, opacity: 1, duration: .8, ease: 'back.out(1.8)' }), .95);
   show('#heart', e => gsap.fromTo(e, { scale: .6, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: 0, duration: 1.4, ease: 'back.out(1.5)' }), .82);
   show('.bell,.lan', e => gsap.fromTo(e, { yPercent: -100 }, { yPercent: 0, duration: 1.8, ease: 'power3.out' }), .8); show('#clock div', e => gsap.fromTo(e, { y: '3rem', opacity: 0 }, { y: 0, opacity: 1, duration: 1, delay: $$('#clock div').indexOf(e) * .12, ease: 'back.out(1.4)' }), .9);
-  show('.cor', e => gsap.fromTo(e, { scale: .3, opacity: 0, scaleX: e.classList.contains('r') ? -.3 : .3 }, { scale: 1, scaleX: e.classList.contains('r') ? -1 : 1, opacity: 1, duration: 1.8, ease: 'power3.out' }), .98);
+  show('.cor', e => gsap.fromTo(e, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.8, ease: 'power3.out' }), .98);
   // hide until shown, using the same start state
   shows.forEach(s => { if (s.e.matches('.ink')) gsap.set(s.e, { '--m': '100%' }); else if (s.e.matches('.w')) gsap.set($$('i', s.e), { opacity: 0 }); else if (s.e.matches('.bell,.lan')) gsap.set(s.e, { yPercent: -100 }); else if (!s.e.matches('.paper')) gsap.set(s.e, { opacity: 0 }); });
   gsap.set('#names .ink', { '--m': '100%' }); gsap.set('#names .w i', { opacity: 0 });
@@ -104,7 +104,7 @@ if (FILM) {
     let t = 11; const leg = (y, d, hold) => { const Y = y, at = t; gsap.delayedCall(at, () => go(Y, d, 'sine.inOut')); t += d + hold; };
     leg(top('#invoke') + 1 * R, 3, 3.2); leg(top('#scratch') - H / 2 + $('#scratch').offsetHeight / 2, 2.2, 0); gsap.delayedCall(t + .5, autoScratch); t += 4.3;
     cards.forEach((c, i) => { leg(c - 8.4 * R, 2.4, 1.6); const more = c + hh[i] - H + 1.5 * R; if (more > c - 8 * R) leg(more, 2.6, 2); });
-    leg(top('#count') - 1 * R, 2.4, 1.8); leg(document.documentElement.scrollHeight - H, 2.4, 0); window.DURATION = t + 5;
+    leg(top('#count') - 1 * R, 2.4, 1.8); leg(document.documentElement.scrollHeight - H, 2.4, 0); window.DURATION = t + 7.5;
     window.seek = v => { T = v; gsap.updateRoot(base + v); frame(); }; seek(0); return true; });
 } else {
   gsap.ticker.add((_, dt) => { T += Math.min(dt, 60) / 1000; frame(); });
