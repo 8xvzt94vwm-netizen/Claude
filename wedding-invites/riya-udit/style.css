@@ -76,4 +76,5 @@ dd b{display:block;font-size:1.75rem;line-height:1.2;color:var(--rose);font-weig
 #ui{position:fixed;z-index:15;right:calc(50vw - var(--w)/2 + 14px);bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;opacity:0;pointer-events:none}
 body.open #ui{opacity:1;pointer-events:auto}
 #ui button{font:600 15px/1 'Cormorant Garamond',serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #D9AF86;background:#FFFAF3;color:var(--ink);cursor:pointer}
-body.film #ui,body.film #reveal{display:none}
+/* a film cannot count down or be tapped */
+body.film #ui,body.film #reveal,body.film #count,body.film .map{display:none}

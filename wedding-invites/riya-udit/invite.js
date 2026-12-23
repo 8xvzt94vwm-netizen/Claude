@@ -104,7 +104,7 @@ if (FILM) {
     let t = 11; const leg = (y, d, hold) => { const Y = y, at = t; gsap.delayedCall(at, () => go(Y, d, 'sine.inOut')); t += d + hold; };
     leg(top('#invoke') + 1 * R, 3, 3.2); leg(top('#scratch') - H / 2 + $('#scratch').offsetHeight / 2, 2.2, 0); gsap.delayedCall(t + .5, autoScratch); t += 4.3;
     cards.forEach((c, i) => { leg(c - 8.4 * R, 2.4, 1.6); const more = c + hh[i] - H + 1.5 * R; if (more > c - 8 * R) leg(more, 2.6, 2); });
-    leg(top('#count') - 1 * R, 2.4, 1.8); leg(document.documentElement.scrollHeight - H, 2.4, 0); window.DURATION = t + 7.5;
+    leg(document.documentElement.scrollHeight - H, 2.4, 0); window.DURATION = t + 7.5;
     window.seek = v => { T = v; gsap.updateRoot(base + v); frame(); }; seek(0); return true; });
 } else {
   gsap.ticker.add((_, dt) => { T += Math.min(dt, 60) / 1000; frame(); });

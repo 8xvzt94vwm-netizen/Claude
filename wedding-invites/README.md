@@ -7,6 +7,8 @@ Two directions, same words.
 | **The palace** (journey): paper doors, silk curtains, a garden, then each function | `riya-udit/index.html` | `riya-udit-palace.mp4` |
 | **The sunrise** (spiritual): drapes open on a trishul at dawn, then the ceremonies page by page | `riya-udit/divine.html` | `riya-udit-divine.mp4` |
 
+The films are not stored here (about 50 MB); `film.js` makes them in a few minutes.
+
 Words live in the two HTML files. After changing them, film again:
 
     node film.js index
