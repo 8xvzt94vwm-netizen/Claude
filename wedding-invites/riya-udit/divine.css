@@ -33,7 +33,7 @@ dt{font-style:italic;font-weight:600;color:var(--gold);font-size:1.08rem}dd{font
 dd b{display:block;font-size:1.7rem;line-height:1.15;color:var(--rose);font-weight:700;font-variant-numeric:lining-nums}
 .em{position:relative;width:12.6rem;margin:0 auto .5rem}#s2 .em{width:9.6rem}#s2 .sub{text-wrap:balance;font-size:1.95rem;margin:.2rem 0 .4rem}#s2 h3{font-size:1.45rem}
 .swap{display:grid;text-align:center}.swap>*{grid-area:1/1}.swap dl{margin-top:0}
-#s0{padding-top:calc(9.6rem + var(--air))}#s0 h2{color:#8C2D42;font-size:2.35rem;width:14rem;margin:.3rem auto 0}
+#s0{padding-top:calc(8.5rem + var(--air))}#s0 h2{color:#8C2D42;font-size:2.35rem;width:14rem;margin:.3rem auto 0}
 #s1 .body{font-size:1.12rem}#s1 h1{font-size:3.5rem}#s1 .verse{margin:.3rem 0 .5rem;font-size:1.2rem}
 #ring{position:relative;width:11.6rem;height:11.6rem;margin:0 auto .2rem}#ring img{inset:0;width:100%}.mono{position:absolute;inset:0;font-size:4.8rem;line-height:11.6rem}.mono span{position:absolute;inset:0;padding-right:2.5rem}.mono span+span{padding:.9rem 0 0 2.7rem;color:var(--gold)}
 #mandap{left:50%;width:19rem;margin-left:-9.5rem;bottom:2rem;visibility:hidden}
