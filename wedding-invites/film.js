@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Films the invite as a 1080 x 1920 MP4 for WhatsApp and Instagram:  node film.js [index|divine]
+// Films the sunrise invite (the palace one is a scrolling page, not a film) as a 1080 x 1920 MP4 for WhatsApp and Instagram:  node film.js 
 // The page steps its own clock, so every frame is exact. Each worker films one stretch.
 const { chromium } = require('playwright'), { spawn, spawnSync } = require('child_process'), path = require('path'), fs = require('fs'), os = require('os');
-const page = process.argv[2] || 'index', FPS = 30, N = 4, dir = path.join(__dirname, 'riya-udit'), out = path.join(__dirname, page === 'index' ? 'riya-udit-palace.mp4' : 'riya-udit-divine.mp4');
+const page = process.argv[2] || 'divine', FPS = 30, N = 4, dir = path.join(__dirname, 'riya-udit'), out = path.join(__dirname, page === 'index' ? 'riya-udit-palace.mp4' : 'riya-udit-divine.mp4');
 (async () => {
   const b = await chromium.launch(), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'film-')); let total, done = 0;
   const open = async () => { const p = await b.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 }); p.on('pageerror', e => console.error('PAGE ERROR', e.message)); await p.goto('file://' + dir + `/${page}.html#render`); await p.waitForFunction('window.READY'); await p.evaluate('READY'); return p; };

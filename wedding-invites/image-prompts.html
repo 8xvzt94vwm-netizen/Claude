@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Palace invite image prompts</title>
+<meta name="claude:search" content="Ten ready-to-paste prompts for an image generator, each with a Copy button, shape and file name, for the pictures in Riya and Udit's palace wedding invite. The page is wine red with ivory cards. Also called a prompt sheet or art brief.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#6A0F2C;color:#3E1A1C;font:400 17px/1.55 Mukta,system-ui,sans-serif}
+header,main{max-width:760px;margin:auto;padding:0 16px}header{padding-block:44px 24px;color:#FFF1DC}
+h1{font:700 clamp(36px,8vw,52px)/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 14px;color:#FFDC95;text-wrap:balance}header p{margin:0 0 10px;max-width:62ch}
+section{background:#FFF6E8;border-radius:18px;padding:22px 20px;margin-bottom:16px}
+h2{font:700 27px/1.15 'Cormorant Garamond',Georgia,serif;margin:0;color:#7C1431}
+.m{margin:4px 0 12px;font-weight:600;color:#6E410A}.p{margin:0 0 14px;white-space:pre-wrap}
+button{font:600 16px/1 Mukta,sans-serif;min-height:46px;padding:0 22px;border:0;border-radius:23px;background:#7C1431;color:#FFF1DC;cursor:pointer}button:focus-visible{outline:3px solid #D9962F;outline-offset:3px}
+main{padding-bottom:50px}
+</style>
+</head>
+<body>
+<header><h1>Image prompts for the palace invite</h1>
+<p>The invite already works without these. Each picture you make replaces a layer in the scroll, so the camera can move past it. The first four will change the look the most.</p>
+<p>Make them all in the same tool, at the highest resolution it offers. If it can export a transparent background, choose that. Otherwise keep the plain grey and I will cut the picture out.</p></header>
+<main id="list"></main>
+<script>{
+const look = 'Style: hand-painted luxury Indian wedding illustration, rich gouache and fine gold detailing, Rajasthani miniature ornament with realistic light and soft depth, warm dawn glow from the upper left, palette of blush pink, ivory, wine red, marigold orange and antique gold. Extremely detailed, crisp edges. No text, no letters, no watermark, no border.';
+const cut = 'Isolated on a transparent background, or on a plain flat mid-grey background (#808080) with no floor and no cast shadow. The whole subject is inside the frame with empty space around it.';
+const items = [
+['Palace at dawn', 'Vertical 9:16 · palace.png · far layer of the garden', `A grand Rajasthani palace seen straight on and perfectly symmetrical, blush pink sandstone and ivory marble, one large central dome with smaller chhatri domes on both sides, carved jharokha balconies, jaali screens, a tall open arched doorway exactly in the centre glowing warmly from inside, climbing roses on the walls, misty gardens and cypress trees behind. The palace fills the middle third of the picture. The upper half is an empty, soft peach and pink sky. The lower part is a clear marble path leading to the door. No fountain, no people.\n\n${look}`],
+['Marble fountain', 'Square 1:1 · fountain.png · middle layer of the garden', `A three-tier carved white marble fountain, perfectly symmetrical, seen straight on from slightly above, lotus-petal bowls with gold inlay, thin curtains of clear water falling from each tier into a wide round basin, floating rose petals and small lit diyas on the water, pink roses and jasmine around the base. ${cut}\n\n${look}`],
+['Flowers close to the camera', 'Vertical 9:16 · front-flowers.png · nearest layer', `A natural frame of very large flowers close to the viewer, growing in from the left edge, the right edge and the two bottom corners only: garden roses, peonies, marigolds, jasmine, lotus buds and glossy green leaves, with dew and a few loose petals. The whole centre and the top of the picture are completely empty. Left and right sides are balanced. ${cut}\n\n${look}`],
+['Wedding car', 'Horizontal 16:9 · car.png · drives along the road between the functions', `A classic 1940s ivory and gold open-top vintage car seen exactly from the side, facing right, polished chrome, wine red leather seats, decorated with marigold strings, pink roses and jasmine garlands along the doors and bonnet, flowing silk ribbons at the back, empty seats, both wheels fully visible and perfectly round. ${cut}\n\n${look}`],
+['Lord Ganesha', 'Square 1:1 · ganesha.png · the invocation', `Lord Ganesha seated on an open pink lotus, front view, calm and blessing, right hand raised in abhaya mudra, a modak in the left hand, exactly four arms, ornate gold crown, red and gold silk, fresh marigold garland, a soft golden halo with fine mandala engraving behind the head, two lit brass diyas in front. Respectful traditional devotional iconography, correct anatomy. ${cut}\n\n${look}`],
+['Puja kalash', 'Square 1:1 · kalash.png · Ganesh Puja', `A sacred brass kalash engraved with fine floral patterns and a red kumkum swastik, five fresh mango leaves and a coconut wrapped in red and gold cloth on top, red mauli thread around the neck, standing on a carved wooden bajoth with a red silk cloth, a silver puja thali with rice, kumkum, betel leaves and flowers in front, two unlit brass diyas left and right, marigold and rose garland around the base. ${cut}\n\n${look}`],
+['Sacred fire', 'Square 1:1 · havan.png · Grahshantak', `A square copper havan kund with three stepped tiers and engraved lotus borders, neatly stacked sandalwood inside with glowing embers and only a very low flame, a brass ladle and a small ghee pot beside it, rice, flowers and a colourful rangoli ring around it, marigold garland along the edge, seen from slightly above and centred. ${cut}\n\n${look}`],
+['Evening mandap', 'Vertical 4:5 · mandap.png · Hastamelap', `An open wedding mandap at night, perfectly symmetrical, four carved ivory and gold pillars, a domed canopy covered in roses, marigolds and hanging jasmine strings, wine red and blush silk drapes tied back, warm fairy lights and small brass lanterns, two ornate low seats and a small sacred fire in the centre, flower petals on the round marble platform. No people. Warm light glowing from inside. ${cut}\n\n${look}`],
+['Bride and groom from behind', 'Vertical 4:5 · couple.png · walking to the mandap', `A Gujarati bride and groom seen fully from behind, walking away hand in hand, faces not visible. The bride wears a red and ivory gharchola lehenga with gold zari and a long sheer dupatta trailing behind her, flowers in her braided bun. The groom wears an ivory sherwani with a wine red safa turban and stole. Full figures from head to feet, elegant posture, five fingers on each hand. ${cut}\n\n${look}`],
+['Carved gateway', 'Vertical 9:16 · gate.png · the arch guests scroll through', `A single ornate Mughal palace gateway seen exactly straight on and perfectly symmetrical, filling the whole picture edge to edge, one very large open multi-cusped arch in the centre taking up about 70 percent of the width and reaching down to the bottom edge. The opening is completely empty. Around it: ivory marble carved in deep relief, jaali screens, coloured pietra dura flowers, gold inlay, small niches with lit diyas, jasmine and marigold strings hanging along the top of the arch. Transparent opening, or plain flat mid-grey (#808080) inside the opening.\n\n${look}`]];
+const list = document.getElementById('list');
+items.forEach(([t, m, p], i) => { const s = document.createElement('section'), mk = (n, c, x) => { const e = document.createElement(n); if (c) e.className = c; e.textContent = x; s.append(e); return e; }; mk('h2', '', t); mk('p', 'm', m); const b = mk('p', 'p', p); b.id = 'p' + i; const k = mk('button', '', 'Copy prompt'); k.onclick = async () => { try { await navigator.clipboard.writeText(p); k.textContent = 'Copied'; } catch { const r = document.createRange(); r.selectNodeContents(b); getSelection().removeAllRanges(); getSelection().addRange(r); k.textContent = 'Selected, now copy it'; } setTimeout(() => { k.textContent = 'Copy prompt'; }, 2200); }; list.append(s); });
+}</script>
+</body>
+</html>

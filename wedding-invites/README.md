@@ -1,17 +1,8 @@
 # Riya & Udit: animated wedding invites
 
-Two directions, same words.
+- **The palace** (`riya-udit/index.html`): the main invite, a scrolling HTML page. Carved doors, silk curtains, a dawn garden, then an archway into each function, ending at night with lanterns and fireworks. `invite.js` holds the scenes and camera, `fx.js` everything in the air (petals, water, fire, birds, flower strings, fireworks), `style.css` the look.
+- **The sunrise** (`riya-udit/divine.html`): the devotional version. `node film.js` films it as an MP4.
 
-| | Web invite | Film for WhatsApp and Instagram |
-|---|---|---|
-| **The palace** (journey): paper doors, silk curtains, a garden, then each function | `riya-udit/index.html` | `riya-udit-palace.mp4` |
-| **The sunrise** (spiritual): drapes open on a trishul at dawn, then the ceremonies page by page | `riya-udit/divine.html` | `riya-udit-divine.mp4` |
+Words live in the HTML files. To swap a picture, replace the file of the same name in `riya-udit/img/` (transparent WebP or PNG).
 
-The films are not stored here (about 50 MB); `film.js` makes them in a few minutes.
-
-Words live in the two HTML files. After changing them, film again:
-
-    node film.js index
-    node film.js divine
-
-`music.py` writes both soundtracks (original, no licence needed). `blender/` holds the 3D scenes: `PY=<python with bpy> RAW=<folder> ./render_all.sh`, then `python3 to_web.py <folder>`.
+`tools/gates.js` draws the carved archways, `music.py` writes both soundtracks (original), and `blender/` holds the older 3D scenes.
