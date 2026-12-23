@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riya &amp; Udit's wedding</title>
+<meta name="claude:search" content="An animated wedding invitation website for Riya and Udit. A guest taps embossed paper doors, silk curtains part on a palace garden, and the page scrolls through the Ganesh puja, Grahshantak and Hastamelap with dates, dress notes, a scratch-to-reveal date and a countdown. Soft blush, ivory and sage with rendered flowers and brass. Also called a wedding e-invite or digital shaadi card.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Pinyon+Script&family=Tiro+Devanagari+Sanskrit&display=block" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="intro" aria-label="Opening">
+    <canvas id="silk"></canvas>
+    <div id="doorL" class="door"><i></i></div><div id="doorR" class="door"><i></i></div>
+    <button id="plaque"><img src="img/plaque.webp" alt=""><span><b>Riya &amp; Udit</b><em>Tap to open</em></span></button>
+  </section>
+
+  <main>
+    <section id="hero">
+      <div id="sky"></div><div id="sun"></div>
+      <img id="garden" src="img/garden.webp" alt="A palace garden at first light, with a fountain and roses">
+      <img id="garland" src="img/garland.webp" alt="">
+      <div id="names">
+        <p class="dev w" lang="sa">॥ श्री गणेशाय नमः ॥</p>
+        <h1><span class="ink">Riya</span><span class="ink amp">&amp;</span><span class="ink">Udit</span></h1>
+        <p class="date w">26 &amp; 27 February 2027</p>
+      </div>
+    </section>
+
+    <section id="invoke">
+      <img class="bell" src="img/bell_a.webp" alt="" style="left:-.4rem"><img class="bell" src="img/bell_b.webp" alt="" style="left:3.1rem"><img class="bell" src="img/bell_a.webp" alt="" style="right:-.4rem"><img class="bell" src="img/bell_b.webp" alt="" style="right:3.1rem">
+      <div class="pad">
+        <h2 class="ink">Shree Ganeshay Namah</h2>
+        <p class="verse w">Vakratunda Mahakaya Suryakoti Samaprabha</p>
+        <p class="body w">Before the grand celebrations unfold, we invoke grace, clarity, and protection at the threshold of Riya &amp; Udit’s new chapter. Join our families as we seek blessings for an auspicious beginning.</p>
+      </div>
+    </section>
+
+    <section id="scratch">
+      <h2 class="ink">Scratch to reveal</h2>
+      <div id="heart"><div id="under"><span>Saturday</span><b>27</b><span class="sc">February</span><span>2027</span></div><canvas id="foil"></canvas><img src="img/heart.webp" alt=""></div>
+      <button id="reveal">Reveal the date</button>
+    </section>
+
+    <section id="events">
+      <h2 class="ink big">The celebrations</h2>
+
+      <article class="card"><div class="paper"></div>
+        <img class="em" src="img/kalash.webp" alt="A brass kalash with coconut, mango leaves and two lit diyas">
+        <h3 class="w">Ganesh Puja &amp; Pre-Wedding Rituals</h3>
+        <p class="sub ink">Sev Muhurat &amp; Matruka Sthapan</p>
+        <dl><div><dt>Sev Muhurat</dt><dd>Friday, Feb 26, 2027<b>8:00 AM</b></dd></div><div><dt>Matruka Sthapan</dt><dd>Friday, Feb 26, 2027<b>9:00 AM</b></dd></div><div><dt>Dress note</dt><dd>Sacred silk, vermilion accents, effortless morning poise</dd></div><div><dt>Host</dt><dd>The Desai &amp; Chauhan Families</dd></div></dl>
+      </article>
+
+      <article class="card"><div class="paper"></div>
+        <img class="em" src="img/havan.webp" alt="A havan kund with a sacred fire, ringed with flowers">
+        <h3 class="w">The Quiet Sanctification</h3>
+        <p class="sub ink">Grahshantak</p>
+        <p class="body w">Rooted in stillness and ancestral devotion, Grahshantak harmonizes the elements and prepares the home for sacred vows. Step into the morning light with us as prayers set the rhythm for forever.</p>
+        <dl><div><dt>Date &amp; time</dt><dd>Saturday, Feb 27, 2027<b>9:30 AM</b></dd></div><div><dt>Venue</dt><dd>Unique Resort, Majestic Hall</dd></div><div><dt>Midday feast</dt><dd><b>12:00 PM</b>following the rituals</dd></div><div><dt>Dress note</dt><dd>Heritage pastels, ivory, or soft gold</dd></div></dl>
+      </article>
+
+      <article class="card tall"><div class="paper"></div>
+        <img class="em wide" src="img/mandap.webp" alt="A white domed mandap hung with roses and marigolds">
+        <h3 class="w">The Sacred Union</h3>
+        <p class="sub ink">Riya &amp; Udit</p>
+        <p class="body w">With the divine grace of Shri Shankardada, Smt. Kaminiben &amp; Shri Nishchalbhai Desai and Smt. Sangeetaben &amp; Shri Bankimbhai Chauhan invite you to witness the joining of hands and hearts under the evening sky.</p>
+        <dl><div><dt>Hastamelap</dt><dd>Saturday, Feb 27, 2027<b>7:00 PM</b></dd></div><div><dt>Evening feast</dt><dd><b>7:30 PM</b></dd></div><div><dt>Venue</dt><dd>Unique Resort &amp; Lifestyle GreenField Lawn Party Plot, beside Manav Seva Trust, Bhagod Coastal Highway, Valsad, Gujarat – 396020</dd></div><div><dt>Dress note</dt><dd>Couture festive, heirloom weaves, understated shimmer</dd></div></dl>
+        <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=Unique+Resort+Lifestyle+GreenField+Lawn+Party+Plot+Bhagod+Coastal+Highway+Valsad+396020">View on map</a>
+      </article>
+    </section>
+
+    <section id="count">
+      <img class="lan" src="img/lantern.webp" alt="" style="left:.2rem"><img class="lan" src="img/lantern.webp" alt="" style="right:.2rem">
+      <h2 class="ink">Until Hastamelap</h2>
+      <div id="clock"><div><b id="cd">0</b>days</div><div><b id="ch">0</b>hours</div><div><b id="cm">0</b>minutes</div><div><b id="cs">0</b>seconds</div></div>
+    </section>
+
+    <section id="close">
+      <img class="cor" src="img/corner.webp" alt=""><img class="cor r" src="img/corner.webp" alt="">
+      <h2 class="ink">A sweet note from the groom’s side</h2>
+      <p class="body w">Though this invitation arrives in a small fold, the warmth inside is boundless—your presence will make our joy complete.</p>
+      <p class="sign ink">Riya &amp; Udit</p>
+    </section>
+  </main>
+  <canvas id="petals"></canvas>
+  <div id="ui"><button id="auto" aria-pressed="false">Auto-scroll</button><button id="snd" aria-pressed="false">Music off</button></div>
+</div>
+<audio id="music" src="music.mp3" preload="auto" loop></audio>
+<script src="gsap.min.js"></script>
+<script src="invite.js"></script>
+</body>
+</html>
