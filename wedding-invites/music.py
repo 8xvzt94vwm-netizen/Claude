@@ -104,4 +104,30 @@ def divine():
     for i in range(24): M.add(pluck(S + [0, 7, 4, 9, 7, 12, 9, 4][i % 8], 1.8, .4), 9 + i * .333, .1, (-1) ** i * .5, .6)
     M.out(os.path.join('riya-udit', 'divine.mp3'), 3.2, 3)
 
-riya(); divine()
+def vrindavan():
+    """The Vrindavan film: bansuri and santoor in raag Yaman over tanpura, no drums until the ceremonies. 87 s"""
+    M = Mix(91); S = 60; M.add(drone(S - 12, 85), .1, .22, -.25, .3); M.add(drone(S - 12, 84.6), .5, .16, .25, .3)
+    for t, g in ((.4, .8), (5.2, .7), (10.2, .9), (21.9, .5), (31.5, .4), (46.1, .7), (59.7, .7), (75.7, .8), (84, .5)): M.add(bell(hz(S + 7), 6), t, .42 * g, 0, .75)
+    fl = lambda t, L, g=.38, up=12: M.add(flute([(a, d, S + up + n, 1) for a, d, n in L], .3, .055), t, g, -.05, .85)
+    A = [(0, 1.5, 4), (1.6, .45, 6), (2.1, 1.7, 7), (4, .5, 9), (4.5, .5, 7), (5, 1.6, 4), (6.8, .45, 2), (7.3, 2.0, 4)]
+    B = [(0, 1.2, 7), (1.3, .4, 9), (1.8, 1.7, 11), (3.7, .45, 12), (4.2, .45, 11), (4.7, 1.5, 9), (6.4, .45, 7), (6.9, 2.1, 7)]
+    C = [(0, 1.4, 12), (1.5, .4, 14), (2, 1.8, 16), (4, .45, 14), (4.5, .45, 12), (5, 1.4, 11), (6.6, .45, 9), (7.1, 2.0, 7)]
+    Z = [(0, 1.5, 7), (1.6, .5, 4), (2.2, 1.4, 2), (3.8, .5, 4), (4.4, 3.2, 0)]
+    fl(1.0, Z[:3], .28); fl(10.8, A, .38); fl(22.6, C, .4); fl(32.4, A, .34); fl(39, Z, .32); fl(47, B, .36); fl(60.6, C, .4); fl(70, B, .32); fl(76.6, Z, .4)
+    ch = [(0, 4, 7), (2, 6, 9), (4, 7, 11), (-1, 2, 7), (0, 4, 7), (-3, 0, 4), (2, 6, 9), (-5, -1, 2)]
+    for b in range(19): # santoor, four soft notes to a bar
+        t = 10.4 + b * 3.6; c = ch[b % 8]
+        if t > 78: break
+        for i, k in enumerate((0, 1, 2, 3, 2, 1)): M.add(pluck(S + 12 + c[k % 3] + 12 * (k // 3), 2.6, .45), t + i * .6 + rng.uniform(0, .015), .19 if i else .27, (-1) ** i * .4, .65)
+        M.add(pluck(S - 12 + c[0], 3.6, .3), t, .34, 0, .25)
+    for t in (4.9, 10.2, 21.9, 31.5, 46.1, 59.7, 75.7):
+        for i, n in enumerate([0, 4, 7, 11, 12, 16, 19, 23, 24]): M.add(pluck(S + n, 2.8, .5), t + i * .1, .2, i * .14 - .55, .75)
+    for a, z in ((49, 58.6), (62.5, 74.5)): # a light tabla under the two ceremonies
+        for i in range(int((z - a) / .6)):
+            if i % 6 in (0, 3): M.add(tabla_ge(), a + i * .6, .26, -.1, .3)
+            if i % 6 in (0, 2, 5): M.add(tabla_na(hz(S + 7)), a + i * .6, .1, .15, .4)
+            M.add(ghungroo(), a + i * .6, .09, .4 * (-1) ** i, .4)
+    M.out(os.path.join('vrindavan', 'music.mp3'), 4, 4)
+
+for f in (riya, divine, vrindavan):
+    if len(sys.argv) < 2 or sys.argv[1] == f.__name__: f()
