@@ -34,9 +34,9 @@ const words = t => S.forEach(s => { const on = t >= s.a && t < s.z + .7; s.e.sty
 
 /* ---------- opening: the hands, the light between them, the palace, the doors ---------- */
 const E3 = v => { v = clamp(v); return v * v * v; }, open = t => {
-  const h = $('#hands'), g = $('#glow'), d = $('#door'); h.style.display = t < 7.4 ? 'block' : 'none'; d.style.display = t > 4.4 && t < 11.4 ? 'block' : 'none';
-  const near = ss(.0, 4.4, t), away = ss(5.2, 7.2, t), bob = Math.sin(t * 1.5); $('#krishna').style.transform = `translate(${mix(170, 0, ss(0, 2.4, t)) - near * 22 + away * 420}px,${bob * 3 + near * 16}px) rotate(${-1.5 * near + bob * .5}deg)`; $('#radha').style.transform = `translate(${mix(-190, 0, ss(.4, 2.8, t)) + near * 26 - away * 380}px,${-bob * 3 - near * 14}px) rotate(${-2.4 * near}deg)`; h.style.opacity = 1;
-  const a = ss(3.4, 5, t) * (1 - ss(5.3, 7, t)), b = ss(9.9, 11, t) * (1 - ss(11, 12.4, t)); g.style.opacity = Math.max(a, b); g.style.display = Math.max(a, b) > .002 ? 'block' : 'none';
+  const h = $('#hands'), g = $('#glow'), d = $('#door'); h.style.display = t < 5.2 ? 'block' : 'none'; d.style.display = t > 4.4 && t < 11.4 ? 'block' : 'none';
+  const near = ss(.0, 4.4, t), bob = Math.sin(t * 1.5); $('#krishna').style.transform = `translate(${mix(170, 0, ss(0, 2.4, t)) - near * 22}px,${bob * 3 - near * 2}px) rotate(${-1.5 * near + bob * .5}deg)`; $('#radha').style.transform = `translate(${mix(-190, 0, ss(.4, 2.8, t)) + near * 26}px,${-bob * 3 + near * 4}px) rotate(${-2.4 * near}deg)`; h.style.opacity = 1;
+  const a = ss(3.3, 4.8, t) * (1 - ss(5.2, 6.8, t)), b = ss(9.9, 11, t) * (1 - ss(11, 12.4, t)); g.style.opacity = Math.max(a, b); g.style.display = Math.max(a, b) > .002 ? 'block' : 'none';
   if (d.style.display === 'block') { d.style.opacity = ss(4.5, 5.6, t) * (1 - ss(10.7, 11.3, t)); const z = Math.pow(1 / .43, ss(5.6, 9.2, t)), after = Math.pow(3.1, E3((t - 8.7) / 2.3)), zz = z * after; $('#pal').style.transform = `translateY(${(542 - 583) * ss(5.6, 9.2, t)}px) scale(${zz})`; $('#pal').style.transformOrigin = '270px 583px'; const dr = $('#dr'); dr.style.transform = `translateY(${(1 - ss(5.6, 9.2, t)) * 41}px) scale(${.43 * zz})`; dr.style.opacity = ss(7.0, 8.4, t); const r = 82 * ss(8.6, 10.6, t), l = 1 - .35 * ss(8.6, 10.6, t); $('#dl').style.cssText = `transform-origin:0 50%;transform:rotateY(${r}deg);filter:brightness(${l})`; $('#drr').style.cssText = `transform-origin:100% 50%;transform:rotateY(${-r}deg);filter:brightness(${l})`; } };
 
 /* ---------- petals, birds and motes ---------- */
