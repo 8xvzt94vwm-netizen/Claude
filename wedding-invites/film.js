@@ -14,6 +14,6 @@ const V = process.argv[2] === 'vrindavan', page = V ? 'index' : process.argv[2] 
     ff.stdin.end(); await new Promise(r => ff.on('close', r));
   }));
   await b.close(); fs.writeFileSync(path.join(tmp, 'l.txt'), Array.from({ length: N }, (_, k) => `file '${k}.mp4'`).join('\n'));
-  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', path.join(tmp, 'l.txt'), '-i', path.join(dir, page === 'index' ? 'music.mp3' : 'divine.mp3'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', `afade=t=out:st=${dur - 3}:d=3`, '-c:a', 'aac', '-b:a', '160k', '-t', String(dur), '-movflags', '+faststart', out], { stdio: 'inherit' });
+  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', path.join(tmp, 'l.txt'), '-i', path.join(dir, V && fs.existsSync(path.join(dir, 'song.m4a')) ? 'song.m4a' : page === 'index' ? 'music.mp3' : 'divine.mp3'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', `afade=t=out:st=${dur - 3}:d=3`, '-c:a', 'aac', '-b:a', '160k', '-t', String(dur), '-movflags', '+faststart', out], { stdio: 'inherit' });
   fs.rmSync(tmp, { recursive: true }); console.log(r.status ? 'FAILED' : 'Wrote ' + out);
 })();
