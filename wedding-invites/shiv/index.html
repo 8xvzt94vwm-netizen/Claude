@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riya &amp; Udit</title>
+<meta name="viewport" content="width=540">
+<link href="https://fonts.googleapis.com/css2?family=Lancelot&family=Pinyon+Script&display=block" rel="stylesheet">
+<style>
+/* Titles ask for Snell Roundhand: put SnellRoundhand.ttc (or .otf) in this folder and it is used. Until then Pinyon Script, its nearest free relative, stands in. */
+@font-face{font-family:'Snell Roundhand Local';src:local('Snell Roundhand Bold'),local('SnellRoundhand-Bold'),url(SnellRoundhand.otf),url(SnellRoundhand.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:540px;height:960px;overflow:hidden;background:#FBE9DA;color:#6B3040;font:400 25.5px/1.34 'Lancelot',Georgia,serif;-webkit-text-stroke:.35px currentColor;text-align:center}
+canvas,.s{position:absolute;left:0;top:0;width:540px;height:960px}
+.s{visibility:hidden}.s>*{position:absolute;left:0;right:0}
+.t{font:400 80px/1.1 'Snell Roundhand Local','Pinyon Script',cursive;color:#B0304F;-webkit-text-stroke:.8px currentColor;white-space:nowrap}
+.n{font-size:116px;line-height:1}
+.r{color:#B0304F;-webkit-text-stroke:.55px currentColor}.g{color:#8A5412}.b{font-size:31px}.h{font-size:46px;line-height:1.15;color:#B0304F;-webkit-text-stroke:.7px currentColor;font-variant-numeric:lining-nums}.sm{font-size:23.5px}
+.lt{color:#FFF6E4;text-shadow:0 1px 3px #5a1a2acc,0 0 16px #5a1a2aaa}.lt .r,.lt .h{color:#FFE3A1}.lt .g{color:#FFEFD0}
+.rule{height:10px;background:radial-gradient(circle at 50% 50%,#C98A35 3.6px,transparent 4.2px),radial-gradient(circle at calc(50% - 16px) 50%,#B0304F 1.9px,transparent 2.4px),radial-gradient(circle at calc(50% + 16px) 50%,#B0304F 1.9px,transparent 2.4px),linear-gradient(90deg,transparent,#C98A35 25%,#C98A35 40%,transparent 41% 59%,#C98A35 60%,#C98A35 75%,transparent) 50% 50%/210px 1.6px no-repeat}.lt .rule{filter:brightness(1.7)}
+.w{display:block;-webkit-mask-image:linear-gradient(96deg,#000 42%,transparent 58%);mask-image:linear-gradient(96deg,#000 42%,transparent 58%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-position:var(--m,100%) 0;mask-position:var(--m,100%) 0;padding:.08em .5em;margin:0 -.5em}
+.t .w{padding:.15em .3em .45em;margin:-.05em -.3em 0}
+</style>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<canvas id="fx" width="1080" height="1920"></canvas>
+
+<div class="s lt" data-a="0.4" data-z="3.5"><p class="b" style="top:372px;font-size:35px"><span class="w">|| Shri Ganeshaay Namah ||</span></p><p class="r b" style="top:432px;font-size:35px"><span class="w">|| Om Namah Shivaay ||</span></p></div>
+
+<div class="s" data-a="15" data-z="19.8"><p style="top:182px;font-size:31px"><span class="w">With the divine grace of</span><span class="w r">Shiv and Parvati,</span><span class="w">the boundless blessings of</span><span class="w r">Shri Shankar Dada,</span><span class="w">and the warmth of our elders,</span></p></div>
+<div class="s" data-a="20.1" data-z="25.1"><p style="top:146px;font-size:31px"><span class="w">we,</span></p><p class="r b" style="top:194px;line-height:1.24;font-size:34px"><span class="w">Smt. Kaminiben &amp;</span><span class="w">Shri Nishchalbhai Desai,</span></p><p style="top:296px;font-size:31px"><span class="w">with heartfelt devotion</span><span class="w">invite you to share in</span><span class="w">the sacred union of</span><span class="w">our beloved daughter</span></p></div>
+<div class="s" data-a="25.6" data-z="34.2"><p class="t n" style="top:98px"><span class="w">Riya</span></p><p class="sm" style="top:256px"><span class="w">Granddaughter of Smt. Urmilaben &amp;</span><span class="w">Late Shri Girishbhai Desai</span></p><p class="g" style="top:332px;line-height:1.2"><span class="w">as she embarks on</span><span class="w">a new sacred journey with</span></p><p class="t n" style="top:398px"><span class="w">Udit</span></p><p class="sm" style="top:532px"><span class="w">Son of Smt. Sangeetaben &amp;</span><span class="w">Shri Bankimbhai Chauhan</span></p></div>
+
+<div class="s lt" data-a="36" data-z="42"><p style="top:192px;font-size:30px"><span class="w">Like the eternal bond of Shiv and Parvati,</span><span class="w">strong as Kailash and gentle as the Ganga,</span><span class="w">may their lives bloom</span><span class="w">in devotion, harmony, and grace.</span></p></div>
+<div class="s lt" data-a="42.3" data-z="49.6"><p style="top:146px;font-size:29px"><span class="w">We humbly seek your presence</span><span class="w">and blessings as our daughter</span><span class="w">steps into her new chapter.</span></p><div class="rule" style="top:280px"></div><p class="b" style="top:298px"><span class="w">Saturday</span></p><p class="t" style="top:334px;font-size:56px;color:#FFE3A1"><span class="w">27th February 2027</span></p><p class="b" style="top:414px;font-size:28px"><span class="w">Samvat 2083, Maha Vad Satam</span></p></div>
+
+<div class="s" data-a="51.2" data-z="63.4"><p class="t" style="top:122px;font-size:62px"><span class="w">Grah Shanti &amp; Satak</span></p><p class="g" style="top:214px;font-size:27px"><span class="w">Sacred Invocation &amp; Blessings</span></p><div class="rule" style="top:258px"></div></div>
+<div class="s" data-a="52.9" data-z="59.2"><p style="top:280px"><span class="w">Beneath the serene calm of morning prayers</span><span class="w">and sacred chants, we invite you to gather for</span><span class="w">the Grah Shanti &amp; Satak ceremonies—invoking</span><span class="w">peace, purity, and divine protection over our</span><span class="w">home and our daughter’s new beginning.</span></p></div>
+<div class="s" data-a="59.5" data-z="63.4"><p class="h" style="top:282px"><span class="w">9:30 AM onwards</span></p><p class="b" style="top:348px"><span class="w">Majestic Hall, Unique Resort</span></p><p class="r b" style="top:394px"><span class="w">Followed by Lunch</span></p></div>
+
+<div class="s" data-a="64.6" data-z="79.2"><p class="t" style="top:112px;font-size:78px"><span class="w">Hast Melap</span></p><p class="g" style="top:214px;font-size:27px"><span class="w">Sacred Union: The Joining of Hands</span></p><div class="rule" style="top:256px"></div></div>
+<div class="s" data-a="66.2" data-z="73.2"><p style="top:276px"><span class="w">As twilight settles like a temple aarti and the</span><span class="w">Goraj hour glows with marigold and devotion,</span><span class="w">join us to witness the sacred joining of</span><span class="w">Riya and Udit’s hands in love and lifelong</span><span class="w">companionship, followed by</span><span class="w">Swaruchi Bhojan (feast).</span></p></div>
+<div class="s" data-a="73.5" data-z="79.2"><p class="b" style="top:274px"><span class="w">Goraj Muhurat</span></p><p class="h" style="top:312px"><span class="w">7:00 PM onwards</span></p><p class="r" style="top:376px;font-size:28px"><span class="w">Unique Resort &amp; Lifestyle,</span><span class="w">Greenfield Lawn Party Plot</span></p><p class="sm" style="top:456px"><span class="w">Beside Manav Seva Trust,</span><span class="w">Bhagod Coastal Highway,</span><span class="w">Valsad, Gujarat – 396020</span></p></div>
+
+<div class="s" data-a="80.8" data-z="999"><p style="top:156px;font-size:30px"><span class="w">Like the gentle aarti bells</span><span class="w">of Kailash, your presence</span><span class="w">and blessings will illuminate</span><span class="w">our home and our daughter’s</span><span class="w">new beginning.</span><span class="w">We await you with open hearts.</span></p><div class="rule" style="top:426px"></div><p class="g" style="top:446px;font-size:26px"><span class="w">With Warm Regards &amp; Best Compliments</span></p><p class="t" style="top:480px;font-size:58px"><span class="w">Desai Family</span></p></div>
+<script src="film.js"></script>
+</body>
+</html>

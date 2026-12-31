@@ -2,7 +2,7 @@
 // Films the sunrise invite (the palace one is a scrolling page, not a film) as a 1080 x 1920 MP4 for WhatsApp and Instagram:  node film.js 
 // The page steps its own clock, so every frame is exact. Each worker films one stretch.
 const { chromium } = require('playwright'), { spawn, spawnSync } = require('child_process'), path = require('path'), fs = require('fs'), os = require('os');
-const V = process.argv[2] === 'vrindavan', page = V ? 'index' : process.argv[2] || 'divine', FPS = 30, N = 4, dir = path.join(__dirname, V ? 'vrindavan' : 'riya-udit'), out = path.join(__dirname, V ? 'riya-udit-vrindavan.mp4' : page === 'index' ? 'riya-udit-palace.mp4' : 'riya-udit-divine.mp4');
+const Q = process.argv[2] === 'shiv', V = Q || process.argv[2] === 'vrindavan', page = V ? 'index' : process.argv[2] || 'divine', FPS = 30, N = 4, dir = path.join(__dirname, Q ? 'shiv' : V ? 'vrindavan' : 'riya-udit'), out = path.join(__dirname, Q ? 'riya-udit-shiv-parvati.mp4' : V ? 'riya-udit-vrindavan.mp4' : page === 'index' ? 'riya-udit-palace.mp4' : 'riya-udit-divine.mp4');
 (async () => {
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'film-')); let total, done = 0;
   const open = async () => { const p = await b.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 }); p.on('pageerror', e => console.error('PAGE ERROR', e.message)); await p.goto('file://' + dir + `/${page}.html#render`); await p.waitForFunction('window.READY'); await p.evaluate('READY'); return p; };
@@ -14,6 +14,8 @@ const V = process.argv[2] === 'vrindavan', page = V ? 'index' : process.argv[2] 
     ff.stdin.end(); await new Promise(r => ff.on('close', r));
   }));
   await b.close(); fs.writeFileSync(path.join(tmp, 'l.txt'), Array.from({ length: N }, (_, k) => `file '${k}.mp4'`).join('\n'));
-  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', path.join(tmp, 'l.txt'), '-i', path.join(dir, V && fs.existsSync(path.join(dir, 'song.m4a')) ? 'song.m4a' : page === 'index' ? 'music.mp3' : 'divine.mp3'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', `afade=t=out:st=${dur - 3}:d=3`, '-c:a', 'aac', '-b:a', '160k', '-t', String(dur), '-movflags', '+faststart', out], { stdio: 'inherit' });
+  // the Shiv Parvati film is delivered silent: the family adds its own song
+  const sound = Q ? [[], ['-an']] : [['-i', path.join(dir, V && fs.existsSync(path.join(dir, 'song.m4a')) ? 'song.m4a' : page === 'index' ? 'music.mp3' : 'divine.mp3')], ['-map', '1:a', '-af', `afade=t=out:st=${dur - 3}:d=3`, '-c:a', 'aac', '-b:a', '160k']];
+  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', path.join(tmp, 'l.txt'), ...sound[0], '-map', '0:v', '-c:v', 'copy', ...sound[1], '-t', String(dur), '-movflags', '+faststart', out], { stdio: 'inherit' });
   fs.rmSync(tmp, { recursive: true }); console.log(r.status ? 'FAILED' : 'Wrote ' + out);
 })();
