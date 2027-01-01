@@ -14,8 +14,7 @@ const Q = process.argv[2] === 'shiv', V = Q || process.argv[2] === 'vrindavan', 
     ff.stdin.end(); await new Promise(r => ff.on('close', r));
   }));
   await b.close(); fs.writeFileSync(path.join(tmp, 'l.txt'), Array.from({ length: N }, (_, k) => `file '${k}.mp4'`).join('\n'));
-  // the Shiv Parvati film is delivered silent: the family adds its own song
-  const sound = Q ? [[], ['-an']] : [['-i', path.join(dir, V && fs.existsSync(path.join(dir, 'song.m4a')) ? 'song.m4a' : page === 'index' ? 'music.mp3' : 'divine.mp3')], ['-map', '1:a', '-af', `afade=t=out:st=${dur - 3}:d=3`, '-c:a', 'aac', '-b:a', '160k']];
+  const sound = [['-i', path.join(dir, V && fs.existsSync(path.join(dir, 'song.m4a')) ? 'song.m4a' : page === 'index' ? 'music.mp3' : 'divine.mp3')], ['-map', '1:a', '-af', `afade=t=out:st=${dur - 2.5}:d=2.5`, '-c:a', 'aac', '-b:a', '192k']];
   const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', path.join(tmp, 'l.txt'), ...sound[0], '-map', '0:v', '-c:v', 'copy', ...sound[1], '-t', String(dur), '-movflags', '+faststart', out], { stdio: 'inherit' });
   fs.rmSync(tmp, { recursive: true }); console.log(r.status ? 'FAILED' : 'Wrote ' + out);
 })();
