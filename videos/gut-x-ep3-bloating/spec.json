@@ -1,0 +1,194 @@
+{
+ "title": "The Gut x परेशानियां EP 3 - Bloating",
+ "_plan_flags": "plan.py WORK --series the-gut-x",
+ "brand": {
+  "text": "Dr Meet Desai"
+ },
+ "hook": {
+  "words": 6,
+  "display": [
+   "Morning,",
+   "belly’s",
+   "normal.",
+   "Evening,",
+   "jeans",
+   "tight?"
+  ],
+  "lines": [
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    3,
+    4,
+    5
+   ]
+  ],
+  "accent_from": 3,
+  "kicker": "Ep 3 · Bloating"
+ },
+ "captions": {
+  "emphasis": [
+   "bloating",
+   "excess gas",
+   "constipation",
+   "food intolerance",
+   "ibs",
+   "sensitive gut",
+   "swollen belly",
+   "gas problem",
+   "particular food",
+   "relief",
+   "normal",
+   "persistent",
+   "pain",
+   "weight loss",
+   "medical check-up"
+  ]
+ },
+ "elements": [
+  {
+   "type": "keyword",
+   "text": "Bloating!",
+   "size": 140,
+   "in": {
+    "word": "this",
+    "offset": -0.05
+   },
+   "out": {
+    "word": "but",
+    "edge": "start",
+    "offset": -0.12
+   }
+  },
+  {
+   "type": "strike",
+   "text": "Bloating = excess gas",
+   "in": {
+    "word": "but",
+    "offset": 0.05
+   },
+   "at": "gas",
+   "out": {
+    "word": "gas",
+    "edge": "end",
+    "offset": 0.35
+   }
+  },
+  {
+   "type": "chips",
+   "items": [
+    {
+     "text": "Constipation",
+     "emoji": "🚽",
+     "in": "constipation"
+    },
+    {
+     "text": "Food intolerance",
+     "emoji": "🥛",
+     "in": "food"
+    },
+    {
+     "text": "IBS",
+     "emoji": "🌀",
+     "in": "ibs"
+    },
+    {
+     "text": "Sensitive gut",
+     "emoji": "⚡",
+     "in": "sensitive"
+    }
+   ],
+   "out": {
+    "word": "reason",
+    "edge": "end",
+    "offset": -0.2
+   }
+  },
+  {
+   "type": "keyword",
+   "text": "Not always gas",
+   "size": 110,
+   "in": {
+    "word": "because",
+    "offset": 0.12
+   },
+   "out": {
+    "word": "problem",
+    "edge": "end",
+    "offset": 0.2
+   }
+  },
+  {
+   "type": "list",
+   "title": "Notice",
+   "items": [
+    {
+     "text": "After a certain food?",
+     "in": "particular"
+    },
+    {
+     "text": "Relief after a motion?",
+     "in": "relief"
+    }
+   ],
+   "out": {
+    "word": "occasional",
+    "edge": "start",
+    "offset": -0.12
+   }
+  },
+  {
+   "type": "keyword",
+   "text": "Sometimes = normal",
+   "size": 80,
+   "italic": false,
+   "color": "cream",
+   "in": {
+    "word": "occasional",
+    "offset": -0.05
+   },
+   "out": {
+    "word": "normal",
+    "occ": 1,
+    "edge": "end",
+    "offset": 0.2
+   }
+  },
+  {
+   "type": "list",
+   "title": "See a doctor if",
+   "y": 1150,
+   "items": [
+    {
+     "text": "It’s persistent",
+     "in": "persistent"
+    },
+    {
+     "text": "Pain is increasing",
+     "in": "pain"
+    },
+    {
+     "text": "Weight loss",
+     "in": "weight"
+    }
+   ],
+   "out": {
+    "word": "then",
+    "edge": "start",
+    "offset": -0.05
+   }
+  },
+  {
+   "type": "quote",
+   "text": "Persistent bloating needs a medical check-up.",
+   "in": {
+    "word": "then",
+    "offset": -0.02
+   },
+   "out": "end"
+  }
+ ]
+}
